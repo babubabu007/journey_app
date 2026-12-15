@@ -39,15 +39,22 @@ export async function searchPlaces(
     return localMatches;
   }
 
-  // 2. Live OpenStreetMap Nominatim autocomplete (CORS-enabled, filtered to India)
+  // 2. Live OpenStreetMap Nominatim autocomplete (same-origin /api/geocode on Vercel, direct fallback locally)
   try {
-    const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
-      trimmed
-    )}&countrycodes=in&format=json&addressdetails=1&limit=6`;
-    const res = await fetch(url, {
+    let res = await fetch(`/api/geocode?q=${encodeURIComponent(trimmed)}`, {
       signal,
       headers: { Accept: 'application/json' },
-    });
+    }).catch(() => null);
+
+    if (!res || !res.ok) {
+      const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+        trimmed
+      )}&countrycodes=in&format=json&addressdetails=1&limit=6`;
+      res = await fetch(url, {
+        signal,
+        headers: { Accept: 'application/json' },
+      });
+    }
     if (!res.ok) return localMatches;
 
     const data = (await res.json()) as Array<{
@@ -115,12 +122,19 @@ export async function reverseGeocodeCoordinates(
   registerPlaceCoordinates(fallbackLabel, coords);
 
   try {
-    const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?lat=${encodeURIComponent(
-        lat
-      )}&lon=${encodeURIComponent(lng)}&format=json&addressdetails=1`,
+    let res = await fetch(
+      `/api/geocode?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`,
       { headers: { Accept: 'application/json' } }
-    );
+    ).catch(() => null);
+
+    if (!res || !res.ok) {
+      res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?lat=${encodeURIComponent(
+          lat
+        )}&lon=${encodeURIComponent(lng)}&format=json&addressdetails=1`,
+        { headers: { Accept: 'application/json' } }
+      );
+    }
     if (!res.ok) {
       return {
         id: 'gps-current',
@@ -183,13 +197,20 @@ async function resolveCoordinates(
   }
 
   try {
-    const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
-      place
-    )}&countrycodes=in&format=json&limit=1`;
-    const res = await fetch(url, {
+    let res = await fetch(`/api/geocode?q=${encodeURIComponent(place)}`, {
       signal,
       headers: { Accept: 'application/json' },
-    });
+    }).catch(() => null);
+
+    if (!res || !res.ok) {
+      const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+        place
+      )}&countrycodes=in&format=json&limit=1`;
+      res = await fetch(url, {
+        signal,
+        headers: { Accept: 'application/json' },
+      });
+    }
     if (!res.ok) return null;
     const data = (await res.json()) as Array<{ lat: string; lon: string }>;
     if (data[0]) {
