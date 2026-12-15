@@ -39,49 +39,59 @@ export async function searchPlaces(
     return localMatches;
   }
 
-  // 2. Live Photon OpenStreetMap autocomplete (biased to South India)
+  // 2. Live OpenStreetMap Nominatim autocomplete (CORS-enabled, filtered to India)
   try {
-    const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(
+    const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
       trimmed
-    )}&lat=11.5&lon=78.0&limit=6`;
-    const res = await fetch(url, { signal });
+    )}&countrycodes=in&format=json&addressdetails=1&limit=6`;
+    const res = await fetch(url, {
+      signal,
+      headers: { Accept: 'application/json' },
+    });
     if (!res.ok) return localMatches;
 
-    const data = (await res.json()) as {
-      features?: Array<{
-        geometry?: { coordinates?: [number, number] };
-        properties?: {
-          osm_id?: number;
-          name?: string;
-          city?: string;
-          state?: string;
-          country?: string;
-          countrycode?: string;
-        };
-      }>;
-    };
+    const data = (await res.json()) as Array<{
+      place_id: number;
+      lat: string;
+      lon: string;
+      name?: string;
+      display_name: string;
+      address?: {
+        city?: string;
+        town?: string;
+        village?: string;
+        state?: string;
+        country?: string;
+      };
+    }>;
 
     const remoteMatches: PlaceSuggestion[] = [];
     const seenLabels = new Set(localMatches.map((m) => m.label.toLowerCase()));
 
-    for (const feat of data.features ?? []) {
-      const props = feat.properties;
-      const coords = feat.geometry?.coordinates;
-      if (!props?.name || !coords || coords.length !== 2) continue;
-      if (props.countrycode && props.countrycode !== 'IN') continue;
+    for (const item of data) {
+      const lat = Number(item.lat);
+      const lon = Number(item.lon);
+      if (isNaN(lat) || isNaN(lon)) continue;
 
-      const labelParts = [props.name, props.state].filter(Boolean);
-      const label = labelParts.join(', ');
-      if (seenLabels.has(label.toLowerCase())) continue;
+      const primaryName =
+        item.name ||
+        item.address?.city ||
+        item.address?.town ||
+        item.address?.village ||
+        item.display_name.split(',')[0];
+      const state = item.address?.state;
+      const label = [primaryName, state].filter(Boolean).join(', ');
+      if (!label || seenLabels.has(label.toLowerCase())) continue;
 
       seenLabels.add(label.toLowerCase());
+      const coords: [number, number] = [lon, lat];
       geocodeCache.set(label.toLowerCase(), coords);
-      geocodeCache.set(props.name.toLowerCase(), coords);
+      geocodeCache.set(primaryName.toLowerCase(), coords);
 
       remoteMatches.push({
-        id: `osm-${props.osm_id ?? label}`,
+        id: `osm-${item.place_id}`,
         label,
-        subLabel: props.country ?? 'India',
+        subLabel: item.address?.country ?? 'India',
         coordinates: coords,
       });
     }
@@ -106,7 +116,10 @@ export async function reverseGeocodeCoordinates(
 
   try {
     const res = await fetch(
-      `https://photon.komoot.io/reverse?lon=${encodeURIComponent(lng)}&lat=${encodeURIComponent(lat)}`
+      `https://nominatim.openstreetmap.org/reverse?lat=${encodeURIComponent(
+        lat
+      )}&lon=${encodeURIComponent(lng)}&format=json&addressdetails=1`,
+      { headers: { Accept: 'application/json' } }
     );
     if (!res.ok) {
       return {
@@ -118,23 +131,23 @@ export async function reverseGeocodeCoordinates(
     }
 
     const data = (await res.json()) as {
-      features?: Array<{
-        properties?: {
-          name?: string;
-          locality?: string;
-          district?: string;
-          city?: string;
-          state?: string;
-        };
-      }>;
+      address?: {
+        suburb?: string;
+        neighbourhood?: string;
+        city_district?: string;
+        city?: string;
+        town?: string;
+        village?: string;
+        state?: string;
+      };
     };
 
-    const props = data.features?.[0]?.properties;
-    const area = props?.name || props?.locality || props?.district;
-    const city = props?.city || props?.district;
-    const state = props?.state;
+    const addr = data.address;
+    const area = addr?.suburb || addr?.neighbourhood || addr?.city_district;
+    const city = addr?.city || addr?.town || addr?.village;
+    const state = addr?.state;
 
-    const parts = [area, city !== area ? city : undefined, state].filter(Boolean);
+    const parts = [area, city && city !== area ? city : undefined, state].filter(Boolean);
     const label = parts.length > 0 ? parts.join(', ') : fallbackLabel;
     registerPlaceCoordinates(label, coords);
 
@@ -170,24 +183,21 @@ async function resolveCoordinates(
   }
 
   try {
-    const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(
+    const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
       place
-    )}&lat=11.5&lon=78.0&limit=3`;
-    const res = await fetch(url, { signal });
+    )}&countrycodes=in&format=json&limit=1`;
+    const res = await fetch(url, {
+      signal,
+      headers: { Accept: 'application/json' },
+    });
     if (!res.ok) return null;
-    const data = (await res.json()) as {
-      features?: Array<{
-        geometry?: { coordinates?: [number, number] };
-        properties?: { countrycode?: string };
-      }>;
-    };
-    const match = (data.features ?? []).find(
-      (f) => !f.properties?.countrycode || f.properties.countrycode === 'IN'
-    );
-    const coords = match?.geometry?.coordinates;
-    if (coords && coords.length === 2) {
-      geocodeCache.set(key, coords);
-      return coords;
+    const data = (await res.json()) as Array<{ lat: string; lon: string }>;
+    if (data[0]) {
+      const coords: [number, number] = [Number(data[0].lon), Number(data[0].lat)];
+      if (!isNaN(coords[0]) && !isNaN(coords[1])) {
+        geocodeCache.set(key, coords);
+        return coords;
+      }
     }
     return null;
   } catch {
