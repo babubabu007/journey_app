@@ -12,6 +12,8 @@ import {
   ArrowLeft,
   Calendar,
   Clock,
+  Loader2,
+  Navigation,
 } from 'lucide-react';
 import { BOOKING_ADDONS } from '../data/fleetData';
 import type {
@@ -22,6 +24,7 @@ import type {
   VehicleOption,
 } from '../types/booking';
 import { formatINR } from '../utils/fareEngine';
+import { reverseGeocodeCoordinates } from '../utils/orsDistance';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -49,21 +52,51 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const [pickupAddress, setPickupAddress] = useState('');
   const [flightOrTrainNo, setFlightOrTrainNo] = useState('');
   const [notes, setNotes] = useState('');
+  const [isDetectingGps, setIsDetectingGps] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [confirmedTicket, setConfirmedTicket] = useState<ConfirmedBooking | null>(null);
 
   if (!isOpen || !vehicle || !fare) return null;
 
+  const getAddonAmount = (addon: BookingAddon) =>
+    addon.perKm ? addon.price * fare.billableKm : addon.price;
+
   const selectedAddons: BookingAddon[] = BOOKING_ADDONS.filter((a) =>
     selectedAddonIds.includes(a.id)
   );
-  const addonsTotal = selectedAddons.reduce((sum, a) => sum + a.price, 0);
+  const addonsTotal = selectedAddons.reduce((sum, a) => sum + getAddonAmount(a), 0);
   const grandTotal = fare.totalFare + addonsTotal;
   const advanceAmount = Math.round(grandTotal * 0.2);
 
   const toggleAddon = (id: string) => {
     setSelectedAddonIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleUseCurrentGps = () => {
+    if (!('geolocation' in navigator)) {
+      setErrorMsg('Geolocation is not supported by your browser.');
+      return;
+    }
+    setErrorMsg('');
+    setIsDetectingGps(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        const place = await reverseGeocodeCoordinates(latitude, longitude);
+        setPickupAddress(`${place.label} (${latitude.toFixed(5)}, ${longitude.toFixed(5)})`);
+        setIsDetectingGps(false);
+      },
+      (err) => {
+        setIsDetectingGps(false);
+        if (err.code === err.PERMISSION_DENIED) {
+          setErrorMsg('Location permission is turned off. Please enable GPS in your browser/device settings.');
+        } else {
+          setErrorMsg('Unable to fetch current GPS location. Please enter your pickup address manually.');
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
     );
   };
 
@@ -132,7 +165,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       `Vehicle: ${vehicle.name} (${vehicle.models})`,
       `Guests: ${search.passengers}`,
       selectedAddons.length > 0
-        ? `Add-ons: ${selectedAddons.map((a) => `${a.label} (${formatINR(a.price)})`).join(', ')}`
+        ? `Add-ons: ${selectedAddons
+            .map((a) => `${a.label} (${formatINR(getAddonAmount(a))})`)
+            .join(', ')}`
         : '',
       `---`,
       `*Passenger Details*`,
@@ -217,9 +252,10 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               </div>
 
               <div>
-                <h4 className="font-display font-semibold text-sm text-[#222222] mb-2.5">
-                  Optional Trip Add-ons
+                <h4 className="font-display font-bold text-base text-[#0A0A0A]">
+                  Personalize Your Journey
                 </h4>
+                <p className="text-xs text-[#525252] mb-3">Optional add-ons</p>
                 <div className="space-y-2.5">
                   {BOOKING_ADDONS.map((addon) => {
                     const checked = selectedAddonIds.includes(addon.id);
@@ -228,8 +264,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                         key={addon.id}
                         className={`flex items-start justify-between gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${
                           checked
-                            ? 'bg-[#F1F7F2] border-[#0B6623]'
-                            : 'bg-white border-[#E2E8E2] hover:border-[#0B6623]/50'
+                            ? 'bg-[#FEF2F2] border-[#DC2626]'
+                            : 'bg-white border-[#E5E5E5] hover:border-[#DC2626]/50'
                         }`}
                       >
                         <div className="flex items-start gap-3">
@@ -237,15 +273,20 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleAddon(addon.id)}
-                            className="mt-1 w-4 h-4 accent-[#0B6623] rounded cursor-pointer"
+                            className="mt-1 w-4 h-4 accent-[#DC2626] rounded cursor-pointer"
                           />
                           <div>
-                            <div className="text-sm font-semibold text-[#222222]">{addon.label}</div>
-                            <div className="text-xs text-[#555555]">{addon.description}</div>
+                            <div className="text-sm font-semibold text-[#0A0A0A]">{addon.label}</div>
+                            <div className="text-xs text-[#525252] mt-0.5">{addon.description}</div>
+                            {addon.badge && (
+                              <span className="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+                                {addon.badge}
+                              </span>
+                            )}
                           </div>
                         </div>
-                        <span className="text-sm font-bold text-[#0B6623] shrink-0">
-                          +{formatINR(addon.price)}
+                        <span className="text-sm font-bold text-[#0A0A0A] shrink-0">
+                          {addon.perKm ? `+₹${addon.price}/km` : `+${formatINR(addon.price)}`}
                         </span>
                       </label>
                     );
@@ -326,17 +367,37 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#555555] uppercase mb-1.5">
-                  Exact Pickup Address / Landmark *
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="block text-xs font-bold text-[#555555] uppercase">
+                    Exact Pickup Address / Landmark *
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleUseCurrentGps}
+                    disabled={isDetectingGps}
+                    className="text-xs font-bold text-[#DC2626] hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-60"
+                  >
+                    {isDetectingGps ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Detecting GPS...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Navigation className="w-3.5 h-3.5" />
+                        <span>Use Current GPS</span>
+                      </>
+                    )}
+                  </button>
+                </div>
                 <div className="relative">
-                  <MapPin className="w-4 h-4 text-[#0B6623] absolute left-3 top-3" />
+                  <MapPin className="w-4 h-4 text-[#DC2626] absolute left-3 top-3" />
                   <input
                     type="text"
                     value={pickupAddress}
                     onChange={(e) => setPickupAddress(e.target.value)}
-                    placeholder="Door No, Street, Apartment or Terminal Gate"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F5F6F5] border border-[#E2E8E2] focus:bg-white focus:border-[#0B6623] focus:outline-none text-sm"
+                    placeholder="Door No, Street, Apartment or tap Use Current GPS"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F5F6F5] border border-[#E2E8E2] focus:bg-white focus:border-[#DC2626] focus:outline-none text-sm"
                   />
                 </div>
               </div>
@@ -367,7 +428,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 {selectedAddons.map((a) => (
                   <div key={a.id} className="flex justify-between text-[#555555]">
                     <span>{a.label}</span>
-                    <span className="font-semibold text-[#222222]">{formatINR(a.price)}</span>
+                    <span className="font-semibold text-[#222222]">
+                      {formatINR(getAddonAmount(a))}
+                    </span>
                   </div>
                 ))}
                 <div className="pt-2 border-t border-[#E2E8E2] flex justify-between font-display font-bold text-base text-[#222222]">

@@ -56,6 +56,56 @@ export function isMetroLocation(label: string): boolean {
   return METRO_KEYWORDS.some((kw) => lower.includes(kw));
 }
 
+const CITY_TOKENS = [
+  'chennai',
+  'coimbatore',
+  'bengaluru',
+  'bangalore',
+  'kochi',
+  'cochin',
+  'hyderabad',
+  'madurai',
+  'trichy',
+  'tiruchirappalli',
+  'salem',
+  'mysuru',
+  'mysore',
+  'puducherry',
+  'pondicherry',
+  'ooty',
+  'munnar',
+  'kodaikanal',
+  'tirupati',
+  'chidambaram',
+  'alleppey',
+];
+
+function extractCityToken(label: string): string | null {
+  const hub = findHub(label);
+  if (hub) return hub.city.toLowerCase();
+  const lower = label.toLowerCase();
+  for (const token of CITY_TOKENS) {
+    if (lower.includes(token)) {
+      if (token === 'bangalore') return 'bengaluru';
+      if (token === 'cochin') return 'kochi';
+      if (token === 'mysore') return 'mysuru';
+      if (token === 'pondicherry') return 'puducherry';
+      if (token === 'tiruchirappalli') return 'trichy';
+      return token;
+    }
+  }
+  return null;
+}
+
+export function isSameCityTrip(pickup: string, drop: string, distanceKm?: number): boolean {
+  if (!pickup.trim() || !drop.trim()) return false;
+  const c1 = extractCityToken(pickup);
+  const c2 = extractCityToken(drop);
+  if (c1 && c2 && c1 === c2) return true;
+  if (typeof distanceKm === 'number' && distanceKm > 0 && distanceKm <= 35) return true;
+  return false;
+}
+
 export function isLuxuryAvailable(search: SearchQuery): boolean {
   const pickupMetro = isMetroLocation(search.pickup);
   if (search.tripType === 'hourly') {

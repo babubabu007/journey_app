@@ -79,6 +79,8 @@ export interface BookingAddon {
   label: string;
   description: string;
   price: number;
+  perKm?: boolean;
+  badge?: string;
 }
 
 export interface ConfirmedBooking {

@@ -12,15 +12,11 @@ export const Header: React.FC<HeaderProps> = ({ bookingsCount, onOpenBookings })
       <div className="max-w-5xl mx-auto px-3.5 sm:px-6 h-13 sm:h-15 flex items-center justify-between gap-3">
         {/* Brand */}
         <a href="#top" className="flex items-center gap-2 shrink-0">
-          <img src="/logo.jpg" alt="Journey Car Rentals" className="w-8 h-8 rounded-lg object-cover border border-red-500/40" />
-          <div className="leading-none">
-            <span className="font-display font-bold text-sm sm:text-base tracking-tight text-white block">
-              JOURNEY
-            </span>
-            <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#EF4444]">
-              Car Rentals
-            </span>
-          </div>
+          <img
+            src="/brand-logo.png"
+            alt="Journey Car Rentals"
+            className="h-9 sm:h-10 w-auto rounded-md object-contain"
+          />
         </a>
 
         {/* Desktop Nav */}

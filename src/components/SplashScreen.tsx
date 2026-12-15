@@ -16,8 +16,8 @@ export const SplashScreen: React.FC = () => {
 
   useEffect(() => {
     if (!visible) return;
-    const fadeTimer = window.setTimeout(() => setFading(true), 1100);
-    const hideTimer = window.setTimeout(() => setVisible(false), 1500);
+    const fadeTimer = window.setTimeout(() => setFading(true), 1400);
+    const hideTimer = window.setTimeout(() => setVisible(false), 1850);
     return () => {
       window.clearTimeout(fadeTimer);
       window.clearTimeout(hideTimer);
@@ -29,22 +29,24 @@ export const SplashScreen: React.FC = () => {
   return (
     <div
       aria-label="Loading Journey Car Rentals"
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-[#0A0A0A] via-[#1C0A0A] to-[#7F1D1D] text-white transition-opacity duration-400 ${
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-[#0068B5] via-[#004E8C] to-[#002D54] text-white transition-opacity duration-450 ${
         fading ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
-      <div className="flex flex-col items-center gap-4 animate-pulse">
-        <div className="w-24 h-24 rounded-3xl bg-black/60 backdrop-blur-md p-1.5 shadow-2xl border border-red-500/40 flex items-center justify-center overflow-hidden">
-          <img src="/logo.jpg" alt="Journey Car Rentals" className="w-full h-full object-cover rounded-2xl" />
+      {/* Flicker / pulse shortcut launch logo */}
+      <div className="flex flex-col items-center gap-5 animate-[pulse_0.9s_ease-in-out_infinite]">
+        <div className="w-24 h-24 rounded-3xl bg-white/15 backdrop-blur-md p-1.5 shadow-2xl border border-white/30 flex items-center justify-center overflow-hidden">
+          <img
+            src="/app-icon.jpg"
+            alt="Journey Car Rentals"
+            className="w-full h-full object-cover rounded-2xl"
+          />
         </div>
-        <div className="text-center">
-          <div className="font-display font-bold text-xl tracking-wider text-white">
-            JOURNEY
-          </div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.24em] text-red-400 mt-0.5">
-            Car Rentals
-          </div>
-        </div>
+        <img
+          src="/brand-logo.png"
+          alt="Journey Car Rentals"
+          className="h-10 w-auto object-contain rounded-md shadow-lg"
+        />
       </div>
     </div>
   );

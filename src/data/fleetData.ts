@@ -199,28 +199,36 @@ export const VEHICLE_FLEET: VehicleOption[] = [
 
 export const BOOKING_ADDONS: BookingAddon[] = [
   {
+    id: 'addon-new-car',
+    label: 'New Car Promise - Model that is 2023 or newer',
+    description: 'Guaranteed 2023+ registered vehicle in pristine condition',
+    price: 99,
+    badge: 'Most Popular',
+  },
+  {
     id: 'addon-carrier',
-    label: 'Roof Luggage Carrier',
-    description: 'Waterproof strapped carrier for extra suitcases & trekking gear',
+    label: 'Cab with Luggage Carrier',
+    description: 'Roof-mounted luggage carrier for extra suitcases & travel bags',
     price: 250,
   },
   {
-    id: 'addon-toll-bundle',
-    label: 'Fastag & State Permit Bundle',
-    description: 'Pre-paid highway tolls & interstate border entry (no cash stops)',
-    price: 450,
+    id: 'addon-diesel',
+    label: 'Diesel Car Guarantee',
+    description: 'High-torque diesel vehicle ideal for highway & ghat climbs',
+    price: 1,
+    perKm: true,
   },
   {
-    id: 'addon-meet-greet',
-    label: 'Priority Placard Meet & Greet',
-    description: 'Chauffeur waits at arrival gate with name placard + 60m buffer',
-    price: 200,
+    id: 'addon-language',
+    label: 'Chauffeurs who know your language',
+    description: 'Driver fluent in your preferred language (Tamil, English, Hindi, Malayalam, Kannada)',
+    price: 99,
   },
   {
-    id: 'addon-child-seat',
-    label: 'ISOFIX Child Safety Seat',
-    description: 'Sanitized forward/rear-facing child seat installed prior to pickup',
-    price: 350,
+    id: 'addon-pet-friendly',
+    label: 'Pet Friendly Cab',
+    description: 'Travel comfortably with your pet (protective seat cover & post-trip sanitization)',
+    price: 499,
   },
 ];
 

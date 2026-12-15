@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import type { HourlyPackage, RouteDistanceResult, SearchQuery, TripType } from '../types/booking';
-import { getGoogleMapsUrl } from '../utils/fareEngine';
+import { getGoogleMapsUrl, isSameCityTrip } from '../utils/fareEngine';
 import {
   formatDuration,
   registerPlaceCoordinates,
@@ -131,6 +131,7 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
   }, [activePopover, search.pickup, search.drop]);
 
   const mapsUrl = getGoogleMapsUrl(search.pickup, search.drop);
+  const sameCityDetected = isSameCityTrip(search.pickup, search.drop, routeDistance.distanceKm);
   const pickupFmt = formatMmtDate(search.pickupDate);
   const returnFmt = formatMmtDate(search.returnDate);
 
@@ -250,20 +251,34 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
           <div className="flex items-center gap-2 sm:gap-5 overflow-x-auto no-scrollbar mb-2.5 sm:mb-3.5">
             {TRIP_TABS.map((tab) => {
               const active = search.tripType === tab.id;
+              const disabledForSameCity =
+                sameCityDetected && (tab.id === 'oneway' || tab.id === 'roundtrip');
               return (
                 <button
                   key={tab.id}
                   type="button"
+                  disabled={disabledForSameCity}
                   onClick={() => onChangeSearch({ ...search, tripType: tab.id })}
-                  className={`flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-[14px] whitespace-nowrap transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-[#FEF2F2] text-[#DC2626] font-black'
-                      : 'text-[#4A4A4A] font-bold hover:text-black'
+                  title={
+                    disabledForSameCity
+                      ? 'Outstation is not available for within-city rides. Use Hourly Rentals.'
+                      : undefined
+                  }
+                  className={`flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-[14px] whitespace-nowrap transition-colors ${
+                    disabledForSameCity
+                      ? 'text-neutral-300 cursor-not-allowed'
+                      : active
+                      ? 'bg-[#FEF2F2] text-[#DC2626] font-black cursor-pointer'
+                      : 'text-[#4A4A4A] font-bold hover:text-black cursor-pointer'
                   }`}
                 >
                   <span
                     className={`w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full border flex items-center justify-center shrink-0 ${
-                      active ? 'border-[#DC2626]' : 'border-[#9B9B9B]'
+                      disabledForSameCity
+                        ? 'border-neutral-300'
+                        : active
+                        ? 'border-[#DC2626]'
+                        : 'border-[#9B9B9B]'
                     }`}
                   >
                     {active && <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#DC2626]" />}
@@ -273,6 +288,12 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
               );
             })}
           </div>
+
+          {sameCityDetected && (
+            <div className="mb-2.5 px-3 py-1.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[11px] sm:text-[12px] font-bold text-[#991B1B]">
+              Within-city route detected ({search.pickup.split(',')[0]}). Only Local Hourly Rentals apply for within-city rides.
+            </div>
+          )}
 
           {/* MakeMyTrip Unified Bordered Cell Grid */}
           <div className="border border-[#E7E7E7] rounded-[8px] grid grid-cols-2 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-[#E7E7E7] relative">

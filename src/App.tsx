@@ -17,7 +17,7 @@ import type {
   SearchQuery,
   VehicleOption,
 } from './types/booking';
-import { estimateDistanceKm } from './utils/fareEngine';
+import { estimateDistanceKm, isSameCityTrip } from './utils/fareEngine';
 import { fetchOrsDrivingDistance } from './utils/orsDistance';
 
 const STORAGE_KEY = 'journey_car_rentals_bookings_v1';
@@ -133,6 +133,17 @@ export function App() {
         .then((res) => {
           if (!controller.signal.aborted) {
             setRouteDistance(res);
+            // Enforce Local Hourly Rentals when both pickup & drop are within the same city
+            if (
+              (search.tripType === 'oneway' || search.tripType === 'roundtrip') &&
+              isSameCityTrip(search.pickup, search.drop, res.distanceKm)
+            ) {
+              setSearch((prev) =>
+                prev.tripType === 'oneway' || prev.tripType === 'roundtrip'
+                  ? { ...prev, tripType: 'hourly' }
+                  : prev
+              );
+            }
           }
         })
         .finally(() => {
@@ -166,7 +177,9 @@ export function App() {
   };
 
   const handleCancelBooking = (bookingId: string) => {
-    setBookings((prev) => prev.filter((b) => b.bookingId !== bookingId));
+    setBookings((prev) =>
+      prev.filter((b) => b.bookingId !== bookingId || b.status === 'Completed')
+    );
   };
 
   const handleMarkCompleted = (bookingId: string) => {

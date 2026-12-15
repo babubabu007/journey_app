@@ -151,14 +151,16 @@ export const MyBookingsDrawer: React.FC<MyBookingsDrawerProps> = ({
                       <MessageCircle className="w-3.5 h-3.5" />
                     </a>
 
-                    <button
-                      type="button"
-                      onClick={() => onCancelBooking(b.bookingId)}
-                      title="Cancel booking"
-                      className="p-1.5 rounded-lg border border-[#E2E8F0] bg-white text-red-600 hover:bg-red-50 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    {b.status !== 'Completed' && (
+                      <button
+                        type="button"
+                        onClick={() => onCancelBooking(b.bookingId)}
+                        title="Cancel booking"
+                        className="p-1.5 rounded-lg border border-[#E2E8F0] bg-white text-red-600 hover:bg-red-50 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
