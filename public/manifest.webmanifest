@@ -1,0 +1,25 @@
+{
+  "name": "Journey Car Rentals — South India Cabs",
+  "short_name": "Journey Cabs",
+  "description": "Book outstation cabs, airport transfers, and chauffeur-driven cars across Tamil Nadu, Kerala, Karnataka & Andhra Pradesh with 0% surge pricing.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0A0A0A",
+  "theme_color": "#DC2626",
+  "icons": [
+    {
+      "src": "/logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

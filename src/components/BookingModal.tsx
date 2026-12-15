@@ -1,0 +1,592 @@
+import React, { useState } from 'react';
+import {
+  CheckCircle2,
+  CreditCard,
+  MapPin,
+  MessageCircle,
+  Phone,
+  ShieldCheck,
+  User,
+  X,
+  ArrowRight,
+  ArrowLeft,
+  Calendar,
+  Clock,
+} from 'lucide-react';
+import { BOOKING_ADDONS } from '../data/fleetData';
+import type {
+  BookingAddon,
+  ConfirmedBooking,
+  FareBreakdown,
+  SearchQuery,
+  VehicleOption,
+} from '../types/booking';
+import { formatINR } from '../utils/fareEngine';
+
+interface BookingModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  search: SearchQuery;
+  vehicle: VehicleOption | null;
+  fare: FareBreakdown | null;
+  onConfirmBooking: (booking: ConfirmedBooking) => void;
+}
+
+export const BookingModal: React.FC<BookingModalProps> = ({
+  isOpen,
+  onClose,
+  search,
+  vehicle,
+  fare,
+  onConfirmBooking,
+}) => {
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([]);
+  const [paymentMode, setPaymentMode] = useState<'reserve_zero' | 'advance_20' | 'whatsapp'>('reserve_zero');
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [pickupAddress, setPickupAddress] = useState('');
+  const [flightOrTrainNo, setFlightOrTrainNo] = useState('');
+  const [notes, setNotes] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [confirmedTicket, setConfirmedTicket] = useState<ConfirmedBooking | null>(null);
+
+  if (!isOpen || !vehicle || !fare) return null;
+
+  const selectedAddons: BookingAddon[] = BOOKING_ADDONS.filter((a) =>
+    selectedAddonIds.includes(a.id)
+  );
+  const addonsTotal = selectedAddons.reduce((sum, a) => sum + a.price, 0);
+  const grandTotal = fare.totalFare + addonsTotal;
+  const advanceAmount = Math.round(grandTotal * 0.2);
+
+  const toggleAddon = (id: string) => {
+    setSelectedAddonIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleNextToPayment = () => {
+    if (!fullName.trim() || phone.trim().length < 10 || !pickupAddress.trim()) {
+      setErrorMsg('Please enter your full name, valid 10-digit mobile number, and exact pickup address.');
+      return;
+    }
+    setErrorMsg('');
+    setStep(3);
+  };
+
+  const handleFinalize = () => {
+    const booking: ConfirmedBooking = {
+      bookingId: `JCR-${Math.floor(100000 + Math.random() * 900000)}`,
+      createdAt: new Date().toLocaleString('en-IN', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }),
+      status: 'Confirmed',
+      search,
+      vehicle,
+      fare,
+      addons: selectedAddons,
+      totalPayable: grandTotal,
+      paymentMode,
+      passenger: {
+        fullName: fullName.trim(),
+        phone: phone.trim(),
+        email: email.trim(),
+        pickupAddress: pickupAddress.trim(),
+        flightOrTrainNo: flightOrTrainNo.trim() || undefined,
+        notes: notes.trim() || undefined,
+      },
+    };
+    setConfirmedTicket(booking);
+    onConfirmBooking(booking);
+    setStep(4);
+
+    // Redirect to WhatsApp (9566667165) with complete trip & booking details
+    const tripMode =
+      search.tripType === 'oneway'
+        ? 'Outstation One-Way'
+        : search.tripType === 'roundtrip'
+        ? 'Outstation Round-Trip'
+        : search.tripType === 'airport'
+        ? 'Airport Transfer'
+        : 'Local Hourly Rental';
+
+    const paymentLabel =
+      paymentMode === 'reserve_zero'
+        ? 'Reserve Now (Pay Driver / UPI)'
+        : paymentMode === 'advance_20'
+        ? `20% Advance (${formatINR(advanceAmount)})`
+        : 'WhatsApp Desk Confirmation';
+
+    const lines = [
+      `*NEW CAB BOOKING — JOURNEY CAR RENTALS*`,
+      `Booking ID: *${booking.bookingId}*`,
+      `Trip Type: ${tripMode}`,
+      `From: ${search.pickup}`,
+      search.tripType !== 'hourly' ? `To: ${search.drop}` : `Package: ${search.hourlyPackage.replace('_', ' / ')}`,
+      `Distance: ${fare.billableKm} km (${fare.minKmRuleLabel})`,
+      `Pickup Date & Time: ${search.pickupDate} at ${search.pickupTime}`,
+      search.tripType === 'roundtrip' ? `Return Date: ${search.returnDate}` : '',
+      `Vehicle: ${vehicle.name} (${vehicle.models})`,
+      `Guests: ${search.passengers}`,
+      selectedAddons.length > 0
+        ? `Add-ons: ${selectedAddons.map((a) => `${a.label} (${formatINR(a.price)})`).join(', ')}`
+        : '',
+      `---`,
+      `*Passenger Details*`,
+      `Name: ${booking.passenger.fullName}`,
+      `Mobile: ${booking.passenger.phone}`,
+      booking.passenger.email ? `Email: ${booking.passenger.email}` : '',
+      `Pickup Address: ${booking.passenger.pickupAddress}`,
+      booking.passenger.flightOrTrainNo ? `Flight/Train: ${booking.passenger.flightOrTrainNo}` : '',
+      booking.passenger.notes ? `Notes: ${booking.passenger.notes}` : '',
+      `---`,
+      `Total Guaranteed Fare: *${formatINR(grandTotal)}*`,
+      `Payment Mode: ${paymentLabel}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const waUrl = `https://wa.me/919566667165?text=${encodeURIComponent(lines)}`;
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleResetAndClose = () => {
+    setStep(1);
+    setErrorMsg('');
+    setConfirmedTicket(null);
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs sm:p-4 overflow-y-auto">
+      <div className="bg-white w-full max-w-xl rounded-t-2xl sm:rounded-2xl border border-[#E2E8F0] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+        {/* Modal Header */}
+        <div className="px-4 sm:px-5 py-3.5 bg-[#0A0A0A] text-white flex items-center justify-between shrink-0">
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#F87171]">
+              {step === 4 ? 'Confirmed' : `Step ${step} of 3 • ${vehicle.name}`}
+            </span>
+            <h3 className="font-display font-bold text-base text-white">
+              {step === 1 && 'Review Trip & Add-ons'}
+              {step === 2 && 'Passenger Details'}
+              {step === 3 && 'Confirm Reservation'}
+              {step === 4 && 'Cab Reserved'}
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={handleResetAndClose}
+            aria-label="Close booking modal"
+            className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="p-5 sm:p-6 max-h-[75vh] overflow-y-auto space-y-5">
+          {/* STEP 1: TRIP SUMMARY & ADD-ONS */}
+          {step === 1 && (
+            <>
+              <div className="bg-[#F5F6F5] rounded-xl p-4 border border-[#E2E8E2] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="text-sm font-bold text-[#222222]">
+                    {search.pickup} {search.tripType !== 'hourly' && `→ ${search.drop}`}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#555555]">
+                    <span className="flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-[#0B6623]" />
+                      {search.pickupDate}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5 text-[#0B6623]" />
+                      {search.pickupTime}
+                    </span>
+                    <span>• {vehicle.models}</span>
+                  </div>
+                </div>
+                <div className="text-left sm:text-right shrink-0">
+                  <div className="text-xs text-[#555555]">Base Trip Fare</div>
+                  <div className="font-display font-bold text-xl text-[#0B6623]">
+                    {formatINR(fare.totalFare)}
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="font-display font-semibold text-sm text-[#222222] mb-2.5">
+                  Optional Trip Add-ons
+                </h4>
+                <div className="space-y-2.5">
+                  {BOOKING_ADDONS.map((addon) => {
+                    const checked = selectedAddonIds.includes(addon.id);
+                    return (
+                      <label
+                        key={addon.id}
+                        className={`flex items-start justify-between gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${
+                          checked
+                            ? 'bg-[#F1F7F2] border-[#0B6623]'
+                            : 'bg-white border-[#E2E8E2] hover:border-[#0B6623]/50'
+                        }`}
+                      >
+                        <div className="flex items-start gap-3">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleAddon(addon.id)}
+                            className="mt-1 w-4 h-4 accent-[#0B6623] rounded cursor-pointer"
+                          />
+                          <div>
+                            <div className="text-sm font-semibold text-[#222222]">{addon.label}</div>
+                            <div className="text-xs text-[#555555]">{addon.description}</div>
+                          </div>
+                        </div>
+                        <span className="text-sm font-bold text-[#0B6623] shrink-0">
+                          +{formatINR(addon.price)}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* STEP 2: PASSENGER DETAILS */}
+          {step === 2 && (
+            <div className="space-y-4">
+              {errorMsg && (
+                <div className="p-3 rounded-lg bg-[#ffdad6] text-[#93000a] text-xs font-semibold">
+                  {errorMsg}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-[#555555] uppercase mb-1.5">
+                    Full Name *
+                  </label>
+                  <div className="relative">
+                    <User className="w-4 h-4 text-[#555555] absolute left-3 top-3" />
+                    <input
+                      type="text"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="e.g., Arjun Kumar"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F5F6F5] border border-[#E2E8E2] focus:bg-white focus:border-[#0B6623] focus:outline-none text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#555555] uppercase mb-1.5">
+                    Mobile Number (WhatsApp) *
+                  </label>
+                  <div className="relative">
+                    <Phone className="w-4 h-4 text-[#555555] absolute left-3 top-3" />
+                    <input
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+91 98765 43210"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F5F6F5] border border-[#E2E8E2] focus:bg-white focus:border-[#0B6623] focus:outline-none text-sm"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-[#555555] uppercase mb-1.5">
+                    Email (For Invoice)
+                  </label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="arjun@example.com"
+                    className="w-full px-3 py-2.5 rounded-lg bg-[#F5F6F5] border border-[#E2E8E2] focus:bg-white focus:border-[#0B6623] focus:outline-none text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#555555] uppercase mb-1.5">
+                    Flight / Train No. (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={flightOrTrainNo}
+                    onChange={(e) => setFlightOrTrainNo(e.target.value)}
+                    placeholder="e.g., 6E-512 / 12674 Cheran Exp"
+                    className="w-full px-3 py-2.5 rounded-lg bg-[#F5F6F5] border border-[#E2E8E2] focus:bg-white focus:border-[#0B6623] focus:outline-none text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#555555] uppercase mb-1.5">
+                  Exact Pickup Address / Landmark *
+                </label>
+                <div className="relative">
+                  <MapPin className="w-4 h-4 text-[#0B6623] absolute left-3 top-3" />
+                  <input
+                    type="text"
+                    value={pickupAddress}
+                    onChange={(e) => setPickupAddress(e.target.value)}
+                    placeholder="Door No, Street, Apartment or Terminal Gate"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F5F6F5] border border-[#E2E8E2] focus:bg-white focus:border-[#0B6623] focus:outline-none text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#555555] uppercase mb-1.5">
+                  Special Instructions (Optional)
+                </label>
+                <textarea
+                  rows={2}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="e.g., Prefer Tamil/English speaking driver, extra luggage stop..."
+                  className="w-full px-3 py-2 rounded-lg bg-[#F5F6F5] border border-[#E2E8E2] focus:bg-white focus:border-[#0B6623] focus:outline-none text-sm"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* STEP 3: PAYMENT MODE */}
+          {step === 3 && (
+            <div className="space-y-4">
+              <div className="bg-[#F5F6F5] rounded-xl p-4 border border-[#E2E8E2] space-y-2 text-sm">
+                <div className="flex justify-between text-[#555555]">
+                  <span>Trip Fare ({vehicle.name})</span>
+                  <span className="font-semibold text-[#222222]">{formatINR(fare.totalFare)}</span>
+                </div>
+                {selectedAddons.map((a) => (
+                  <div key={a.id} className="flex justify-between text-[#555555]">
+                    <span>{a.label}</span>
+                    <span className="font-semibold text-[#222222]">{formatINR(a.price)}</span>
+                  </div>
+                ))}
+                <div className="pt-2 border-t border-[#E2E8E2] flex justify-between font-display font-bold text-base text-[#222222]">
+                  <span>Total Guaranteed Fare</span>
+                  <span className="text-[#0B6623]">{formatINR(grandTotal)}</span>
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                <label
+                  className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer ${
+                    paymentMode === 'reserve_zero'
+                      ? 'bg-[#F1F7F2] border-[#0B6623]'
+                      : 'bg-white border-[#E2E8E2]'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="paymentMode"
+                    checked={paymentMode === 'reserve_zero'}
+                    onChange={() => setPaymentMode('reserve_zero')}
+                    className="mt-1 accent-[#0B6623]"
+                  />
+                  <div className="flex-1">
+                    <div className="text-sm font-bold text-[#222222] flex items-center gap-2">
+                      <span>Reserve Now, Pay ₹0 Upfront</span>
+                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#0B6623] text-white">
+                        Recommended
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#555555] mt-0.5">
+                      Pay directly to chauffeur via UPI or cash after trip completion. Instant dispatch confirmation.
+                    </p>
+                  </div>
+                </label>
+
+                <label
+                  className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer ${
+                    paymentMode === 'advance_20'
+                      ? 'bg-[#F1F7F2] border-[#0B6623]'
+                      : 'bg-white border-[#E2E8E2]'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="paymentMode"
+                    checked={paymentMode === 'advance_20'}
+                    onChange={() => setPaymentMode('advance_20')}
+                    className="mt-1 accent-[#0B6623]"
+                  />
+                  <div className="flex-1">
+                    <div className="text-sm font-bold text-[#222222] flex items-center gap-2">
+                      <CreditCard className="w-4 h-4 text-[#0B6623]" />
+                      <span>Lock Fleet with 20% Advance ({formatINR(advanceAmount)})</span>
+                    </div>
+                    <p className="text-xs text-[#555555] mt-0.5">
+                      Priority chauffeur allocation for peak festival & weekend hill-station dispatches.
+                    </p>
+                  </div>
+                </label>
+
+                <label
+                  className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer ${
+                    paymentMode === 'whatsapp'
+                      ? 'bg-[#F1F7F2] border-[#0B6623]'
+                      : 'bg-white border-[#E2E8E2]'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="paymentMode"
+                    checked={paymentMode === 'whatsapp'}
+                    onChange={() => setPaymentMode('whatsapp')}
+                    className="mt-1 accent-[#0B6623]"
+                  />
+                  <div className="flex-1">
+                    <div className="text-sm font-bold text-[#222222] flex items-center gap-2">
+                      <MessageCircle className="w-4 h-4 text-[#0B6623]" />
+                      <span>Confirm via WhatsApp Dispatch Desk</span>
+                    </div>
+                    <p className="text-xs text-[#555555] mt-0.5">
+                      Receive vehicle photos, driver license & live GPS link on WhatsApp.
+                    </p>
+                  </div>
+                </label>
+              </div>
+            </div>
+          )}
+
+          {/* STEP 4: CONFIRMATION TICKET */}
+          {step === 4 && confirmedTicket && (
+            <div className="text-center space-y-4 py-2">
+              <div className="w-14 h-14 rounded-full bg-[#F1F7F2] border border-[#CBE2D0] text-[#0B6623] flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-8 h-8" />
+              </div>
+              <div>
+                <div className="text-xs font-bold uppercase tracking-widest text-[#0B6623]">
+                  Booking ID: {confirmedTicket.bookingId}
+                </div>
+                <h4 className="font-display font-bold text-xl text-[#222222] mt-1">
+                  Thank you, {confirmedTicket.passenger.fullName}!
+                </h4>
+                <p className="text-xs sm:text-sm text-[#555555] mt-1">
+                  Your {confirmedTicket.vehicle.name} ({confirmedTicket.vehicle.models}) is confirmed for{' '}
+                  <strong>{confirmedTicket.search.pickupDate}</strong> at{' '}
+                  <strong>{confirmedTicket.search.pickupTime}</strong>.
+                </p>
+              </div>
+
+              <div className="bg-[#F5F6F5] rounded-xl p-4 border border-[#E2E8E2] text-left text-xs space-y-2">
+                <div className="flex justify-between">
+                  <span className="text-[#555555]">Route</span>
+                  <span className="font-semibold text-[#222222]">
+                    {confirmedTicket.search.pickup} → {confirmedTicket.search.drop}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#555555]">Pickup Address</span>
+                  <span className="font-semibold text-[#222222]">
+                    {confirmedTicket.passenger.pickupAddress}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#555555]">Total Guaranteed Fare</span>
+                  <span className="font-bold text-[#0B6623] text-sm">
+                    {formatINR(confirmedTicket.totalPayable)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                <a
+                  href={`https://wa.me/919566667165?text=${encodeURIComponent(
+                    `Hi Journey Car Rentals, my Booking ID is ${confirmedTicket.bookingId}. Route: ${confirmedTicket.search.pickup} to ${confirmedTicket.search.drop} on ${confirmedTicket.search.pickupDate} at ${confirmedTicket.search.pickupTime}. Vehicle: ${confirmedTicket.vehicle.name}.`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 py-3 px-4 rounded-xl border border-[#0B6623] text-[#0B6623] font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#F1F7F2]"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Send Ticket to WhatsApp</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleResetAndClose}
+                  className="flex-1 py-3 px-4 rounded-xl bg-[#0B6623] hover:bg-[#084D1B] text-white font-semibold text-sm cursor-pointer"
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Footer Actions */}
+        {step < 4 && (
+          <div className="px-5 sm:px-6 py-4 bg-[#F5F6F5] border-t border-[#E2E8E2] flex items-center justify-between gap-3">
+            <div>
+              {step > 1 ? (
+                <button
+                  type="button"
+                  onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
+                  className="px-4 py-2.5 rounded-lg border border-[#E2E8E2] bg-white text-sm font-semibold text-[#222222] hover:bg-[#F1F7F2] flex items-center gap-1.5 cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Back</span>
+                </button>
+              ) : (
+                <div className="flex items-center gap-1.5 text-xs text-[#555555]">
+                  <ShieldCheck className="w-4 h-4 text-[#0B6623]" />
+                  <span>0% Surge • Verified Chauffeur</span>
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center gap-4">
+              <div className="text-right hidden sm:block">
+                <div className="text-[11px] text-[#555555]">Total Payable</div>
+                <div className="font-display font-bold text-lg text-[#0B6623]">
+                  {formatINR(grandTotal)}
+                </div>
+              </div>
+
+              {step === 1 && (
+                <button
+                  type="button"
+                  onClick={() => setStep(2)}
+                  className="px-5 py-2.5 rounded-xl bg-[#DC2626] hover:bg-[#991B1B] text-white font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer"
+                >
+                  <span>Continue</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
+
+              {step === 2 && (
+                <button
+                  type="button"
+                  onClick={handleNextToPayment}
+                  className="px-5 py-2.5 rounded-xl bg-[#DC2626] hover:bg-[#991B1B] text-white font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer"
+                >
+                  <span>Review & Pay</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
+
+              {step === 3 && (
+                <button
+                  type="button"
+                  onClick={handleFinalize}
+                  className="px-5 py-2.5 rounded-xl bg-[#DC2626] hover:bg-[#991B1B] text-white font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Confirm</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,307 @@
+import { useEffect, useState } from 'react';
+import { Car, Map, MessageCircle, Search, Ticket } from 'lucide-react';
+import { Header } from './components/Header';
+import { SplashScreen } from './components/SplashScreen';
+import { HeroSearchWidget } from './components/HeroSearchWidget';
+import { CabResultsSection } from './components/CabResultsSection';
+import { BookingModal } from './components/BookingModal';
+import { PopularRoutesAndTariffs } from './components/PopularRoutesAndTariffs';
+import { CustomerReviewsSection } from './components/CustomerReviewsSection';
+import { MyBookingsDrawer } from './components/MyBookingsDrawer';
+import type { PopularRoute } from './data/fleetData';
+import type {
+  ConfirmedBooking,
+  FareBreakdown,
+  RideReview,
+  RouteDistanceResult,
+  SearchQuery,
+  VehicleOption,
+} from './types/booking';
+import { estimateDistanceKm } from './utils/fareEngine';
+import { fetchOrsDrivingDistance } from './utils/orsDistance';
+
+const STORAGE_KEY = 'journey_car_rentals_bookings_v1';
+const REVIEWS_STORAGE_KEY = 'journey_car_rentals_reviews_v1';
+
+const INITIAL_REVIEWS: RideReview[] = [
+  {
+    id: 'REV-101',
+    bookingId: 'JCR-812045',
+    customerName: 'Karthik Subramanian',
+    route: 'Coimbatore → Ooty',
+    vehicleName: 'Premium Innova Crysta',
+    rating: 5,
+    comment:
+      'Smooth climb through the 36 hairpin bends. Driver arrived 15 minutes early at Coimbatore Junction and kept the cabin spotless.',
+    createdAt: '08 Dec 2026',
+  },
+  {
+    id: 'REV-102',
+    bookingId: 'JCR-790312',
+    customerName: 'Divya Nair',
+    route: 'Cochin Airport → Munnar',
+    vehicleName: 'Executive Sedan',
+    rating: 5,
+    comment:
+      'Zero surge pricing even for an early morning airport pickup. Transparent toll and driver bata billing with no surprises.',
+    createdAt: '02 Dec 2026',
+  },
+  {
+    id: 'REV-103',
+    bookingId: 'JCR-764198',
+    customerName: 'Praveen Reddy',
+    route: 'Bengaluru → Mysuru',
+    vehicleName: 'Family MUV (6+1)',
+    rating: 5,
+    comment:
+      'Booked for a family weekend trip. Comfortable Ertiga, courteous chauffeur, and exact fare matched the quote.',
+    createdAt: '24 Nov 2026',
+  },
+];
+
+function getTodayISO(offsetDays = 0): string {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  return d.toISOString().split('T')[0];
+}
+
+export function App() {
+  const [search, setSearch] = useState<SearchQuery>({
+    tripType: 'oneway',
+    pickup: 'Coimbatore Junction, TN',
+    drop: 'Ooty (Udhagamandalam), TN',
+    pickupDate: getTodayISO(1),
+    returnDate: getTodayISO(3),
+    pickupTime: '06:00 AM',
+    passengers: 2,
+    hourlyPackage: '8hr_80km',
+  });
+
+  const [routeDistance, setRouteDistance] = useState<RouteDistanceResult>(() => ({
+    distanceKm: estimateDistanceKm('Coimbatore Junction, TN', 'Ooty (Udhagamandalam), TN', 'oneway'),
+    durationMin: 160,
+    source: 'fallback',
+  }));
+  const [isCalculatingDistance, setIsCalculatingDistance] = useState(false);
+
+  const [selectedVehicle, setSelectedVehicle] = useState<VehicleOption | null>(null);
+  const [selectedFare, setSelectedFare] = useState<FareBreakdown | null>(null);
+  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
+  const [isBookingsDrawerOpen, setIsBookingsDrawerOpen] = useState(false);
+
+  const [bookings, setBookings] = useState<ConfirmedBooking[]>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as ConfirmedBooking[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [reviews, setReviews] = useState<RideReview[]>(() => {
+    try {
+      const raw = localStorage.getItem(REVIEWS_STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as RideReview[]) : INITIAL_REVIEWS;
+    } catch {
+      return INITIAL_REVIEWS;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [bookings]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(reviews));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [reviews]);
+
+  // Live OpenRouteService road distance calculation
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const timer = window.setTimeout(() => {
+      setIsCalculatingDistance(true);
+      fetchOrsDrivingDistance(search.pickup, search.drop, search.tripType, controller.signal)
+        .then((res) => {
+          if (!controller.signal.aborted) {
+            setRouteDistance(res);
+          }
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) {
+            setIsCalculatingDistance(false);
+          }
+        });
+    }, 400);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [search.pickup, search.drop, search.tripType]);
+
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleSelectVehicle = (vehicle: VehicleOption, fare: FareBreakdown) => {
+    setSelectedVehicle(vehicle);
+    setSelectedFare(fare);
+    setIsBookingModalOpen(true);
+  };
+
+  const handleConfirmBooking = (booking: ConfirmedBooking) => {
+    setBookings((prev) => [booking, ...prev]);
+  };
+
+  const handleCancelBooking = (bookingId: string) => {
+    setBookings((prev) => prev.filter((b) => b.bookingId !== bookingId));
+  };
+
+  const handleMarkCompleted = (bookingId: string) => {
+    setBookings((prev) =>
+      prev.map((b) => (b.bookingId === bookingId ? { ...b, status: 'Completed' } : b))
+    );
+  };
+
+  const handleAddReview = (review: RideReview) => {
+    setReviews((prev) => [review, ...prev]);
+    setBookings((prev) =>
+      prev.map((b) => (b.bookingId === review.bookingId ? { ...b, reviewed: true } : b))
+    );
+  };
+
+  const handleSelectPopularRoute = (route: PopularRoute) => {
+    setSearch((prev) => ({
+      ...prev,
+      tripType: 'oneway',
+      pickup: route.from,
+      drop: route.to,
+    }));
+    scrollToSection('results');
+  };
+
+  return (
+    <div id="top" className="min-h-screen flex flex-col bg-[#F5F5F5] text-[#0A0A0A] overflow-x-clip">
+      <SplashScreen />
+      <Header
+        bookingsCount={bookings.length}
+        onOpenBookings={() => setIsBookingsDrawerOpen(true)}
+      />
+
+      <main className="flex-1">
+        <HeroSearchWidget
+          search={search}
+          routeDistance={routeDistance}
+          isCalculatingDistance={isCalculatingDistance}
+          onChangeSearch={setSearch}
+          onSubmitSearch={() => scrollToSection('results')}
+        />
+
+        <CabResultsSection
+          search={search}
+          liveDistanceKm={routeDistance.distanceKm}
+          onSelectVehicle={handleSelectVehicle}
+        />
+
+        <CustomerReviewsSection
+          reviews={reviews}
+          bookings={bookings}
+          onAddReview={handleAddReview}
+          onOpenTrips={() => setIsBookingsDrawerOpen(true)}
+        />
+
+        <PopularRoutesAndTariffs onSelectRoute={handleSelectPopularRoute} />
+      </main>
+
+      {/* Floating Direct WhatsApp Chat Button */}
+      <a
+        href="https://wa.me/919566667165?text=Hello%20Journey%20Car%20Rentals%2C%20I%20would%20like%20to%20inquire%20about%20a%20cab%20booking."
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat on WhatsApp"
+        className="fixed bottom-16 md:bottom-6 right-4 z-40 px-3.5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs shadow-lg flex items-center gap-1.5 transition-transform hover:scale-105"
+      >
+        <MessageCircle className="w-4 h-4" />
+        <span>WhatsApp</span>
+      </a>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E2E8F0] pb-safe"
+      >
+        <div className="grid grid-cols-4 h-14">
+          <button
+            type="button"
+            onClick={() => scrollToSection('search-cabs')}
+            className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-[#DC2626]"
+          >
+            <Search className="w-4 h-4" />
+            <span>Book</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToSection('results')}
+            className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#64748B]"
+          >
+            <Car className="w-4 h-4" />
+            <span>Cabs</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToSection('routes')}
+            className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#64748B]"
+          >
+            <Map className="w-4 h-4" />
+            <span>Routes</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsBookingsDrawerOpen(true)}
+            className="relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#64748B]"
+          >
+            <Ticket className="w-4 h-4" />
+            <span>Trips</span>
+            {bookings.length > 0 && (
+              <span className="absolute top-1.5 right-5 w-4 h-4 rounded-full bg-[#DC2626] text-white text-[9px] font-bold flex items-center justify-center">
+                {bookings.length}
+              </span>
+            )}
+          </button>
+        </div>
+      </nav>
+
+      <BookingModal
+        isOpen={isBookingModalOpen}
+        onClose={() => setIsBookingModalOpen(false)}
+        search={search}
+        vehicle={selectedVehicle}
+        fare={selectedFare}
+        onConfirmBooking={handleConfirmBooking}
+      />
+
+      <MyBookingsDrawer
+        isOpen={isBookingsDrawerOpen}
+        onClose={() => setIsBookingsDrawerOpen(false)}
+        bookings={bookings}
+        onCancelBooking={handleCancelBooking}
+        onMarkCompleted={handleMarkCompleted}
+        onOpenReviewSection={() => scrollToSection('reviews')}
+      />
+    </div>
+  );
+}
+
+export default App;

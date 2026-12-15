@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://journeycarrentals.in/sitemap.xml
