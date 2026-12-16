@@ -7,6 +7,36 @@ const ORS_API_KEY = import.meta.env.VITE_ORS_API_KEY as string | undefined;
 const distanceCache = new Map<string, RouteDistanceResult>();
 const geocodeCache = new Map<string, [number, number]>();
 
+async function fetchGeocodeJson<T>(
+  proxyQuery: string,
+  nominatimUrl: string,
+  signal?: AbortSignal
+): Promise<T | null> {
+  try {
+    const proxyRes = await fetch(`/api/geocode?${proxyQuery}`, {
+      signal,
+      headers: { Accept: 'application/json' },
+    });
+    const contentType = proxyRes.headers.get('content-type') ?? '';
+    if (proxyRes.ok && contentType.includes('application/json')) {
+      return (await proxyRes.json()) as T;
+    }
+  } catch {
+    // Fall through to direct Nominatim (e.g. on localhost Vite dev server)
+  }
+
+  try {
+    const res = await fetch(nominatimUrl, {
+      signal,
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
 export interface PlaceSuggestion {
   id: string;
   label: string;
@@ -41,36 +71,29 @@ export async function searchPlaces(
 
   // 2. Live OpenStreetMap Nominatim autocomplete (same-origin /api/geocode on Vercel, direct fallback locally)
   try {
-    let res = await fetch(`/api/geocode?q=${encodeURIComponent(trimmed)}`, {
-      signal,
-      headers: { Accept: 'application/json' },
-    }).catch(() => null);
-
-    if (!res || !res.ok) {
-      const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+    const data = await fetchGeocodeJson<
+      Array<{
+        place_id: number;
+        lat: string;
+        lon: string;
+        name?: string;
+        display_name: string;
+        address?: {
+          city?: string;
+          town?: string;
+          village?: string;
+          state?: string;
+          country?: string;
+        };
+      }>
+    >(
+      `q=${encodeURIComponent(trimmed)}`,
+      `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
         trimmed
-      )}&countrycodes=in&format=json&addressdetails=1&limit=6`;
-      res = await fetch(url, {
-        signal,
-        headers: { Accept: 'application/json' },
-      });
-    }
-    if (!res.ok) return localMatches;
-
-    const data = (await res.json()) as Array<{
-      place_id: number;
-      lat: string;
-      lon: string;
-      name?: string;
-      display_name: string;
-      address?: {
-        city?: string;
-        town?: string;
-        village?: string;
-        state?: string;
-        country?: string;
-      };
-    }>;
+      )}&countrycodes=in&format=json&addressdetails=1&limit=6`,
+      signal
+    );
+    if (!data) return localMatches;
 
     const remoteMatches: PlaceSuggestion[] = [];
     const seenLabels = new Set(localMatches.map((m) => m.label.toLowerCase()));
@@ -122,29 +145,7 @@ export async function reverseGeocodeCoordinates(
   registerPlaceCoordinates(fallbackLabel, coords);
 
   try {
-    let res = await fetch(
-      `/api/geocode?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`,
-      { headers: { Accept: 'application/json' } }
-    ).catch(() => null);
-
-    if (!res || !res.ok) {
-      res = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?lat=${encodeURIComponent(
-          lat
-        )}&lon=${encodeURIComponent(lng)}&format=json&addressdetails=1`,
-        { headers: { Accept: 'application/json' } }
-      );
-    }
-    if (!res.ok) {
-      return {
-        id: 'gps-current',
-        label: fallbackLabel,
-        subLabel: 'GPS Coordinates',
-        coordinates: coords,
-      };
-    }
-
-    const data = (await res.json()) as {
+    const data = await fetchGeocodeJson<{
       address?: {
         suburb?: string;
         neighbourhood?: string;
@@ -154,7 +155,20 @@ export async function reverseGeocodeCoordinates(
         village?: string;
         state?: string;
       };
-    };
+    }>(
+      `lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`,
+      `https://nominatim.openstreetmap.org/reverse?lat=${encodeURIComponent(
+        lat
+      )}&lon=${encodeURIComponent(lng)}&format=json&addressdetails=1`
+    );
+    if (!data) {
+      return {
+        id: 'gps-current',
+        label: fallbackLabel,
+        subLabel: 'GPS Coordinates',
+        coordinates: coords,
+      };
+    }
 
     const addr = data.address;
     const area = addr?.suburb || addr?.neighbourhood || addr?.city_district;
@@ -197,22 +211,14 @@ async function resolveCoordinates(
   }
 
   try {
-    let res = await fetch(`/api/geocode?q=${encodeURIComponent(place)}`, {
-      signal,
-      headers: { Accept: 'application/json' },
-    }).catch(() => null);
-
-    if (!res || !res.ok) {
-      const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+    const data = await fetchGeocodeJson<Array<{ lat: string; lon: string }>>(
+      `q=${encodeURIComponent(place)}`,
+      `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
         place
-      )}&countrycodes=in&format=json&limit=1`;
-      res = await fetch(url, {
-        signal,
-        headers: { Accept: 'application/json' },
-      });
-    }
-    if (!res.ok) return null;
-    const data = (await res.json()) as Array<{ lat: string; lon: string }>;
+      )}&countrycodes=in&format=json&limit=1`,
+      signal
+    );
+    if (!data) return null;
     if (data[0]) {
       const coords: [number, number] = [Number(data[0].lon), Number(data[0].lat)];
       if (!isNaN(coords[0]) && !isNaN(coords[1])) {
@@ -247,10 +253,6 @@ export async function fetchOrsDrivingDistance(
     source: 'fallback',
   };
 
-  if (!ORS_API_KEY) {
-    return fallbackResult;
-  }
-
   try {
     const [fromCoords, toCoords] = await Promise.all([
       resolveCoordinates(pickup, signal),
@@ -259,6 +261,30 @@ export async function fetchOrsDrivingDistance(
 
     if (!fromCoords || !toCoords) {
       return fallbackResult;
+    }
+
+    const coordFallbackKm = (() => {
+      const R = 6371;
+      const dLat = ((toCoords[1] - fromCoords[1]) * Math.PI) / 180;
+      const dLng = ((toCoords[0] - fromCoords[0]) * Math.PI) / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos((fromCoords[1] * Math.PI) / 180) *
+          Math.cos((toCoords[1] * Math.PI) / 180) *
+          Math.sin(dLng / 2) *
+          Math.sin(dLng / 2);
+      const straight = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.max(10, Math.round(straight * 1.28));
+    })();
+
+    const coordFallbackResult: RouteDistanceResult = {
+      distanceKm: coordFallbackKm,
+      durationMin: Math.max(15, Math.round((coordFallbackKm / 48) * 60)),
+      source: 'fallback',
+    };
+
+    if (!ORS_API_KEY) {
+      return coordFallbackResult;
     }
 
     const res = await fetch(
@@ -278,7 +304,7 @@ export async function fetchOrsDrivingDistance(
     );
 
     if (!res.ok) {
-      return fallbackResult;
+      return coordFallbackResult;
     }
 
     const data = (await res.json()) as {
