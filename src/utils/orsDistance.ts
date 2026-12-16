@@ -136,6 +136,19 @@ export function registerPlaceCoordinates(label: string, coords: [number, number]
   geocodeCache.set(label.trim().toLowerCase(), coords);
 }
 
+export function isPlaceInServiceArea(place: string): boolean {
+  const trimmed = place.trim();
+  if (!trimmed) return true;
+  if (findHub(trimmed)) return true;
+
+  const coords = geocodeCache.get(trimmed.toLowerCase());
+  if (!coords) return true; // Don't block before coordinates are resolved
+
+  const [lng, lat] = coords;
+  // TN, KL, KA, AP, PY + surrounding border buffer (~30-50 km)
+  return lat >= 7.9 && lat <= 19.3 && lng >= 73.9 && lng <= 85.0;
+}
+
 export async function reverseGeocodeCoordinates(
   lat: number,
   lng: number

@@ -18,7 +18,7 @@ import type {
   VehicleOption,
 } from './types/booking';
 import { estimateDistanceKm, isSameCityTrip } from './utils/fareEngine';
-import { fetchOrsDrivingDistance } from './utils/orsDistance';
+import { fetchOrsDrivingDistance, isPlaceInServiceArea } from './utils/orsDistance';
 
 const STORAGE_KEY = 'journey_car_rentals_bookings_v1';
 const REVIEWS_STORAGE_KEY = 'journey_car_rentals_reviews_v1';
@@ -133,17 +133,6 @@ export function App() {
         .then((res) => {
           if (!controller.signal.aborted) {
             setRouteDistance(res);
-            // Enforce Local Hourly Rentals when both pickup & drop are within the same city
-            if (
-              (search.tripType === 'oneway' || search.tripType === 'roundtrip') &&
-              isSameCityTrip(search.pickup, search.drop, res.distanceKm)
-            ) {
-              setSearch((prev) =>
-                prev.tripType === 'oneway' || prev.tripType === 'roundtrip'
-                  ? { ...prev, tripType: 'hourly' }
-                  : prev
-              );
-            }
           }
         })
         .finally(() => {
@@ -205,6 +194,24 @@ export function App() {
     scrollToSection('results');
   };
 
+  const isServiceAvailable =
+    isPlaceInServiceArea(search.pickup) &&
+    (search.tripType === 'hourly' || isPlaceInServiceArea(search.drop));
+
+  const handleSubmitSearch = () => {
+    if (
+      (search.tripType === 'oneway' || search.tripType === 'roundtrip') &&
+      isSameCityTrip(search.pickup, search.drop, routeDistance.distanceKm)
+    ) {
+      setSearch((prev) =>
+        prev.tripType === 'oneway' || prev.tripType === 'roundtrip'
+          ? { ...prev, tripType: 'hourly' }
+          : prev
+      );
+    }
+    scrollToSection('results');
+  };
+
   return (
     <div id="top" className="min-h-screen flex flex-col bg-[#F5F5F5] text-[#0A0A0A] overflow-x-clip">
       <SplashScreen />
@@ -218,15 +225,31 @@ export function App() {
           search={search}
           routeDistance={routeDistance}
           isCalculatingDistance={isCalculatingDistance}
+          isServiceAvailable={isServiceAvailable}
           onChangeSearch={setSearch}
-          onSubmitSearch={() => scrollToSection('results')}
+          onSubmitSearch={handleSubmitSearch}
         />
 
-        <CabResultsSection
-          search={search}
-          liveDistanceKm={routeDistance.distanceKm}
-          onSelectVehicle={handleSelectVehicle}
-        />
+        {isServiceAvailable ? (
+          <CabResultsSection
+            search={search}
+            liveDistanceKm={routeDistance.distanceKm}
+            onSelectVehicle={handleSelectVehicle}
+          />
+        ) : (
+          <section id="results" className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+            <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
+              <h3 className="text-lg font-extrabold text-red-700">
+                Service Not Available in This Region
+              </h3>
+              <p className="text-sm text-red-600 mt-1">
+                Our cab services are currently available only within{' '}
+                <span className="font-bold">TN • KL • KA • AP • PY</span> and surrounding border areas.
+                Please choose a pickup and drop location within South India.
+              </p>
+            </div>
+          </section>
+        )}
 
         <CustomerReviewsSection
           reviews={reviews}

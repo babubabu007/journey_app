@@ -29,6 +29,7 @@ interface HeroSearchWidgetProps {
   search: SearchQuery;
   routeDistance: RouteDistanceResult;
   isCalculatingDistance: boolean;
+  isServiceAvailable?: boolean;
   onChangeSearch: (next: SearchQuery) => void;
   onSubmitSearch: () => void;
 }
