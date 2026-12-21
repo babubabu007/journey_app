@@ -170,7 +170,7 @@ export const PopularRoutesAndTariffs: React.FC<PopularRoutesAndTariffsProps> = (
       </section>
 
       {/* COMPACT FOOTER */}
-      <footer className="bg-[#0A0A0A] text-slate-300 py-7 pb-20 md:pb-8">
+      <footer className="bg-[#0A0A0A] text-slate-300 py-7 pb-28 md:pb-8">
         <div className="max-w-5xl mx-auto px-3.5 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-[#DC2626] flex items-center justify-center text-white">

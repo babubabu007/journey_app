@@ -15,6 +15,7 @@ import type {
   RideReview,
   RouteDistanceResult,
   SearchQuery,
+  VehicleCategory,
   VehicleOption,
 } from './types/booking';
 import { estimateDistanceKm, isSameCityTrip } from './utils/fareEngine';
@@ -88,6 +89,51 @@ export function App() {
   const [selectedFare, setSelectedFare] = useState<FareBreakdown | null>(null);
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
   const [isBookingsDrawerOpen, setIsBookingsDrawerOpen] = useState(false);
+
+  const readFleetCategoryFromUrl = (): VehicleCategory | null => {
+    if (window.location.pathname !== '/fleet') return null;
+    const cat = new URLSearchParams(window.location.search).get('category');
+    return (cat as VehicleCategory) || 'All';
+  };
+
+  const [activeFleetCategory, setActiveFleetCategory] = useState<VehicleCategory | null>(
+    readFleetCategoryFromUrl
+  );
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setActiveFleetCategory(readFleetCategoryFromUrl());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const openFleetPage = (category: VehicleCategory) => {
+    const url =
+      category === 'All'
+        ? '/fleet'
+        : `/fleet?category=${encodeURIComponent(category)}`;
+    window.history.pushState({ page: 'fleet', category }, '', url);
+    setActiveFleetCategory(category);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const closeFleetPage = (targetSection = 'results') => {
+    if (window.location.pathname === '/fleet') {
+      window.history.pushState({ page: 'home' }, '', '/');
+    }
+    setActiveFleetCategory(null);
+    window.setTimeout(() => scrollToSection(targetSection), 60);
+  };
+
+  const handleBackToCategories = () => {
+    if (window.history.state?.page === 'fleet') {
+      window.history.back();
+      window.setTimeout(() => scrollToSection('results'), 80);
+    } else {
+      closeFleetPage('results');
+    }
+  };
 
   const [bookings, setBookings] = useState<ConfirmedBooking[]>(() => {
     try {
@@ -212,53 +258,93 @@ export function App() {
     scrollToSection('results');
   };
 
+  const navigateToHomeSection = (sectionId: string) => {
+    if (activeFleetCategory !== null) {
+      closeFleetPage(sectionId);
+    } else {
+      scrollToSection(sectionId);
+    }
+  };
+
   return (
     <div id="top" className="min-h-screen flex flex-col bg-[#F5F5F5] text-[#0A0A0A] overflow-x-clip">
       <SplashScreen />
       <Header
         bookingsCount={bookings.length}
         onOpenBookings={() => setIsBookingsDrawerOpen(true)}
+        onNavigateSection={navigateToHomeSection}
       />
 
       <main className="flex-1">
-        <HeroSearchWidget
-          search={search}
-          routeDistance={routeDistance}
-          isCalculatingDistance={isCalculatingDistance}
-          isServiceAvailable={isServiceAvailable}
-          onChangeSearch={setSearch}
-          onSubmitSearch={handleSubmitSearch}
-        />
-
-        {isServiceAvailable ? (
-          <CabResultsSection
-            search={search}
-            liveDistanceKm={routeDistance.distanceKm}
-            onSelectVehicle={handleSelectVehicle}
-          />
+        {activeFleetCategory !== null ? (
+          isServiceAvailable ? (
+            <CabResultsSection
+              search={search}
+              liveDistanceKm={routeDistance.distanceKm}
+              activeFleetCategory={activeFleetCategory}
+              onOpenFleetCategory={openFleetPage}
+              onBackToCategories={handleBackToCategories}
+              onSelectVehicle={handleSelectVehicle}
+            />
+          ) : (
+            <section id="results" className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+              <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
+                <h3 className="text-lg font-extrabold text-red-700">
+                  Service Not Available in This Region
+                </h3>
+                <p className="text-sm text-red-600 mt-1">
+                  Our cab services are currently available only within{' '}
+                  <span className="font-bold">TN • KL • KA • AP • PY</span> and surrounding border areas.
+                  Please choose a pickup and drop location within South India.
+                </p>
+              </div>
+            </section>
+          )
         ) : (
-          <section id="results" className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
-            <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
-              <h3 className="text-lg font-extrabold text-red-700">
-                Service Not Available in This Region
-              </h3>
-              <p className="text-sm text-red-600 mt-1">
-                Our cab services are currently available only within{' '}
-                <span className="font-bold">TN • KL • KA • AP • PY</span> and surrounding border areas.
-                Please choose a pickup and drop location within South India.
-              </p>
-            </div>
-          </section>
+          <>
+            <HeroSearchWidget
+              search={search}
+              routeDistance={routeDistance}
+              isCalculatingDistance={isCalculatingDistance}
+              isServiceAvailable={isServiceAvailable}
+              onChangeSearch={setSearch}
+              onSubmitSearch={handleSubmitSearch}
+            />
+
+            {isServiceAvailable ? (
+              <CabResultsSection
+                search={search}
+                liveDistanceKm={routeDistance.distanceKm}
+                activeFleetCategory={null}
+                onOpenFleetCategory={openFleetPage}
+                onBackToCategories={handleBackToCategories}
+                onSelectVehicle={handleSelectVehicle}
+              />
+            ) : (
+              <section id="results" className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+                <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
+                  <h3 className="text-lg font-extrabold text-red-700">
+                    Service Not Available in This Region
+                  </h3>
+                  <p className="text-sm text-red-600 mt-1">
+                    Our cab services are currently available only within{' '}
+                    <span className="font-bold">TN • KL • KA • AP • PY</span> and surrounding border areas.
+                    Please choose a pickup and drop location within South India.
+                  </p>
+                </div>
+              </section>
+            )}
+
+            <CustomerReviewsSection
+              reviews={reviews}
+              bookings={bookings}
+              onAddReview={handleAddReview}
+              onOpenTrips={() => setIsBookingsDrawerOpen(true)}
+            />
+
+            <PopularRoutesAndTariffs onSelectRoute={handleSelectPopularRoute} />
+          </>
         )}
-
-        <CustomerReviewsSection
-          reviews={reviews}
-          bookings={bookings}
-          onAddReview={handleAddReview}
-          onOpenTrips={() => setIsBookingsDrawerOpen(true)}
-        />
-
-        <PopularRoutesAndTariffs onSelectRoute={handleSelectPopularRoute} />
       </main>
 
       {/* Floating Direct WhatsApp Chat Button */}
@@ -267,7 +353,7 @@ export function App() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
-        className="fixed bottom-16 md:bottom-6 right-4 z-40 px-3.5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs shadow-lg flex items-center gap-1.5 transition-transform hover:scale-105"
+        className="fixed bottom-20 md:bottom-6 right-3.5 md:right-5 z-50 px-3.5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs shadow-lg flex items-center gap-1.5 transition-transform hover:scale-105"
       >
         <MessageCircle className="w-4 h-4" />
         <span>WhatsApp</span>
@@ -281,7 +367,7 @@ export function App() {
         <div className="grid grid-cols-4 h-14">
           <button
             type="button"
-            onClick={() => scrollToSection('search-cabs')}
+            onClick={() => navigateToHomeSection('search-cabs')}
             className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-[#DC2626]"
           >
             <Search className="w-4 h-4" />
@@ -289,7 +375,7 @@ export function App() {
           </button>
           <button
             type="button"
-            onClick={() => scrollToSection('results')}
+            onClick={() => navigateToHomeSection('results')}
             className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#64748B]"
           >
             <Car className="w-4 h-4" />
@@ -297,7 +383,7 @@ export function App() {
           </button>
           <button
             type="button"
-            onClick={() => scrollToSection('routes')}
+            onClick={() => navigateToHomeSection('routes')}
             className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#64748B]"
           >
             <Map className="w-4 h-4" />

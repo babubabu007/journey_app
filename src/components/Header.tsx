@@ -4,14 +4,30 @@ import { MessageCircle, Phone, Ticket } from 'lucide-react';
 interface HeaderProps {
   bookingsCount: number;
   onOpenBookings: () => void;
+  onNavigateSection?: (sectionId: string) => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ bookingsCount, onOpenBookings }) => {
+export const Header: React.FC<HeaderProps> = ({
+  bookingsCount,
+  onOpenBookings,
+  onNavigateSection,
+}) => {
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, sectionId: string) => {
+    if (onNavigateSection) {
+      e.preventDefault();
+      onNavigateSection(sectionId);
+    }
+  };
+
   return (
-    <header className="sticky top-0 z-40 bg-[#0A0A0A] text-white border-b border-red-900/40">
-      <div className="max-w-5xl mx-auto px-3.5 sm:px-6 h-13 sm:h-15 flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-40 bg-[#0A0A0A] text-white border-b border-red-900/40 pt-safe">
+      <div className="max-w-5xl mx-auto px-3.5 sm:px-6 h-14 sm:h-15 flex items-center justify-between gap-3">
         {/* Brand */}
-        <a href="#top" className="flex items-center gap-2 shrink-0">
+        <a
+          href="#top"
+          onClick={(e) => handleNavClick(e, 'top')}
+          className="flex items-center gap-2 shrink-0"
+        >
           <img
             src="/brand-logo.png"
             alt="Journey Car Rentals"
@@ -21,19 +37,39 @@ export const Header: React.FC<HeaderProps> = ({ bookingsCount, onOpenBookings })
 
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-neutral-300">
-          <a href="#search-cabs" className="text-white font-semibold">
+          <a
+            href="#search-cabs"
+            onClick={(e) => handleNavClick(e, 'search-cabs')}
+            className="text-white font-semibold"
+          >
             Book
           </a>
-          <a href="#results" className="hover:text-red-400 transition-colors">
+          <a
+            href="#results"
+            onClick={(e) => handleNavClick(e, 'results')}
+            className="hover:text-red-400 transition-colors"
+          >
             Cabs
           </a>
-          <a href="#routes" className="hover:text-red-400 transition-colors">
+          <a
+            href="#routes"
+            onClick={(e) => handleNavClick(e, 'routes')}
+            className="hover:text-red-400 transition-colors"
+          >
             Routes
           </a>
-          <a href="#tariffs" className="hover:text-red-400 transition-colors">
+          <a
+            href="#tariffs"
+            onClick={(e) => handleNavClick(e, 'tariffs')}
+            className="hover:text-red-400 transition-colors"
+          >
             Tariffs
           </a>
-          <a href="#faq" className="hover:text-red-400 transition-colors">
+          <a
+            href="#faq"
+            onClick={(e) => handleNavClick(e, 'faq')}
+            className="hover:text-red-400 transition-colors"
+          >
             FAQ
           </a>
         </nav>

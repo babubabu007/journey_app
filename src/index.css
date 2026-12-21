@@ -33,7 +33,7 @@
   --urbanist-primary: #212121;
   --urbanist-primary-hover: #141414;
   --urbanist-primary-active: #000000;
-  --urbanist-vanilla: #e1b808;
+  --urbanist-vanilla: #dc2626;
   --urbanist-honeydew: #cfdeca;
   --urbanist-sage-deep: #4b8039;
   --urbanist-canvas: #f6f5fa;
@@ -70,6 +70,10 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 .pb-safe {
