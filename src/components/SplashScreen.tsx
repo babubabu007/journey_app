@@ -16,8 +16,8 @@ export const SplashScreen: React.FC = () => {
 
   useEffect(() => {
     if (!visible) return;
-    const fadeTimer = window.setTimeout(() => setFading(true), 1400);
-    const hideTimer = window.setTimeout(() => setVisible(false), 1850);
+    const fadeTimer = window.setTimeout(() => setFading(true), 1650);
+    const hideTimer = window.setTimeout(() => setVisible(false), 2150);
     return () => {
       window.clearTimeout(fadeTimer);
       window.clearTimeout(hideTimer);
@@ -29,21 +29,31 @@ export const SplashScreen: React.FC = () => {
   return (
     <div
       aria-label="Loading Journey Car Rentals"
-      className={`fixed inset-0 z-[60] flex flex-col items-center justify-center bg-gradient-to-br from-[#161616] via-[#0A0A0A] to-[#240707] text-white transition-opacity duration-450 ${
-        fading ? 'opacity-0 pointer-events-none' : 'opacity-100'
+      className={`fixed inset-0 z-[60] flex items-center justify-center bg-[#0A0A0A] overflow-hidden transition-all duration-500 ease-out ${
+        fading ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
       }`}
     >
-      <div className="flex flex-col items-center gap-5 px-6 animate-splash-drive">
+      {/* Subtle crimson ambient glow behind center */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute w-72 h-72 rounded-full bg-[#DC2626]/15 blur-3xl"
+      />
+
+      <div className="relative flex items-center justify-center w-full max-w-sm px-6 h-32">
+        {/* Stage 1: Full-screen J mark that compresses smoothly into center */}
+        <img
+          src="/app-icon.webp"
+          alt=""
+          aria-hidden="true"
+          className="absolute w-28 h-28 sm:w-32 sm:h-32 object-contain animate-splash-j-compress"
+        />
+
+        {/* Stage 2: Adapts seamlessly into the full horizontal brand logo */}
         <img
           src="/brand-logo.webp"
           alt="Journey Car Rentals"
-          className="h-14 sm:h-16 w-auto object-contain"
+          className="relative h-14 sm:h-16 w-auto object-contain animate-splash-wordmark"
         />
-
-        {/* Smooth red highway sweep bar (replaces blinking pulse) */}
-        <div className="w-40 h-1 rounded-full bg-white/10 overflow-hidden">
-          <div className="w-1/2 h-full rounded-full bg-gradient-to-r from-transparent via-[#DC2626] to-[#EF4444] animate-splash-road" />
-        </div>
       </div>
     </div>
   );

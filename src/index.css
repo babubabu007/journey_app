@@ -64,32 +64,49 @@
   animation: fadeUp 0.35s ease-out both;
 }
 
-@keyframes splashLogoDrive {
+@keyframes splashJCompress {
   0% {
+    opacity: 1;
+    transform: scale(4.2) translateX(0);
+  }
+  52% {
+    opacity: 1;
+    transform: scale(1) translateX(0);
+  }
+  72% {
     opacity: 0;
-    transform: translateX(-22px) scale(0.92);
+    transform: scale(0.86) translateX(-48px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.86) translateX(-48px);
+  }
+}
+
+@keyframes splashWordmarkReveal {
+  0%,
+  46% {
+    opacity: 0;
+    transform: scale(0.92) translateX(14px);
+  }
+  78% {
+    opacity: 1;
+    transform: scale(1) translateX(0);
   }
   100% {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: scale(1) translateX(0);
   }
 }
 
-@keyframes splashRoadSweep {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(220%);
-  }
+.animate-splash-j-compress {
+  animation: splashJCompress 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
 }
 
-.animate-splash-drive {
-  animation: splashLogoDrive 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.animate-splash-road {
-  animation: splashRoadSweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+.animate-splash-wordmark {
+  animation: splashWordmarkReveal 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
 }
 
 .no-scrollbar::-webkit-scrollbar {
