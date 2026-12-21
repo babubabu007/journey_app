@@ -1,4 +1,4 @@
-const CACHE_NAME = 'journey-cabs-v2';
+const CACHE_NAME = 'journey-cabs-v3';
 const APP_SHELL = ['/', '/index.html', '/brand-logo.png', '/app-icon.jpg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {

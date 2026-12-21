@@ -28,6 +28,42 @@
   }
 }
 
+:root {
+  --urbanist-font: "Urbanist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --urbanist-primary: #212121;
+  --urbanist-primary-hover: #141414;
+  --urbanist-primary-active: #000000;
+  --urbanist-vanilla: #e1b808;
+  --urbanist-honeydew: #cfdeca;
+  --urbanist-sage-deep: #4b8039;
+  --urbanist-canvas: #f6f5fa;
+  --urbanist-white: #ffffff;
+  --urbanist-text-primary: #212121;
+  --urbanist-text-secondary: #6f6e73;
+  --urbanist-text-tertiary: #99989e;
+  --urbanist-border: #dfdce8;
+  --urbanist-disabled: #efedf5;
+}
+
+.font-urbanist {
+  font-family: var(--urbanist-font);
+}
+
+@keyframes fadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeUp {
+  animation: fadeUp 0.35s ease-out both;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

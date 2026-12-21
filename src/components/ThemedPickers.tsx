@@ -132,10 +132,10 @@ interface ThemedGuestsPickerProps {
 export const ThemedGuestsPicker: React.FC<ThemedGuestsPickerProps> = ({ value, onSelect }) => {
   const hint =
     value <= 4
-      ? 'Fits Hatchback or Executive Sedan'
+      ? 'Fits Hatchback or Sedan'
       : value <= 7
-      ? 'Fits Family MUV or Innova Crysta'
-      : 'Fits Tempo Traveller (12+1)';
+      ? 'Fits SUV or Premium Innova Crysta'
+      : 'Fits Force Urbania / Tempo Traveller (12–18 Seater)';
 
   return (
     <div className="w-64 bg-white rounded-xl border border-[#E7E7E7] shadow-2xl overflow-hidden">

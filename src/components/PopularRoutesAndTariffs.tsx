@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, ChevronDown, Car, Phone } from 'lucide-react';
-import { FAQ_ITEMS, POPULAR_ROUTES, VEHICLE_FLEET } from '../data/fleetData';
+import { CATEGORY_CARDS, FAQ_ITEMS, POPULAR_ROUTES, VEHICLE_FLEET } from '../data/fleetData';
 import type { PopularRoute } from '../data/fleetData';
 import { formatINR } from '../utils/fareEngine';
 
@@ -68,28 +68,32 @@ export const PopularRoutesAndTariffs: React.FC<PopularRoutesAndTariffsProps> = (
             Tariff Schedule
           </h2>
 
-          {/* Mobile compact list */}
+          {/* Mobile compact list (grouped by 5 categories) */}
           <div className="grid grid-cols-1 sm:hidden gap-2">
-            {VEHICLE_FLEET.map((v) => (
-              <div
-                key={v.id}
-                className="bg-white rounded-xl border border-[#E2E8F0] p-3 flex items-center justify-between gap-2"
-              >
-                <div className="min-w-0">
-                  <div className="font-semibold text-xs text-[#0A0A0A] truncate">{v.name}</div>
-                  <div className="text-[11px] text-[#64748B]">
-                    {v.seats} Seats • Bata ₹{v.driverBataPerDay}/d
+            {CATEGORY_CARDS.map((card) => {
+              const v = VEHICLE_FLEET.find((item) => item.category === card.category);
+              if (!v) return null;
+              return (
+                <div
+                  key={card.category}
+                  className="bg-white rounded-xl border border-[#E2E8F0] p-3 flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <div className="font-semibold text-xs text-[#0A0A0A] truncate">{card.title}</div>
+                    <div className="text-[11px] text-[#64748B]">
+                      {card.seatsLabel} • Bata ₹{v.driverBataPerDay}/d
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="font-bold text-xs text-[#DC2626]">₹{v.ratePerKmRoundTrip}/km RT</div>
+                    <div className="text-[11px] text-[#475569]">₹{v.ratePerKmOneWay}/km OW</div>
                   </div>
                 </div>
-                <div className="text-right shrink-0">
-                  <div className="font-bold text-xs text-[#DC2626]">₹{v.ratePerKmRoundTrip}/km RT</div>
-                  <div className="text-[11px] text-[#475569]">₹{v.ratePerKmOneWay}/km OW</div>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
-          {/* Desktop table */}
+          {/* Desktop table (grouped by 5 categories) */}
           <div className="hidden sm:block bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -103,27 +107,29 @@ export const PopularRoutesAndTariffs: React.FC<PopularRoutesAndTariffsProps> = (
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F1F5F9] text-xs sm:text-sm">
-                {VEHICLE_FLEET.map((v) => (
-                  <tr key={v.id} className="hover:bg-[#F8FAFC]">
-                    <td className="py-3 px-4">
-                      <div className="font-semibold text-[#0A0A0A]">{v.name}</div>
-                      <div className="text-xs text-[#64748B]">{v.models}</div>
-                    </td>
-                    <td className="py-3 px-4 text-[#475569]">
-                      {v.seats} Seats • {v.bags} Bags
-                    </td>
-                    <td className="py-3 px-4 font-semibold text-[#0A0A0A]">
-                      ₹{v.ratePerKmOneWay}/km
-                    </td>
-                    <td className="py-3 px-4 font-semibold text-[#DC2626]">
-                      ₹{v.ratePerKmRoundTrip}/km
-                    </td>
-                    <td className="py-3 px-4 text-[#475569]">₹{v.driverBataPerDay}/day</td>
-                    <td className="py-3 px-4 text-xs text-[#64748B]">
-                      {v.metroOnly ? 'Local & Metro Cities' : 'All South India'}
-                    </td>
-                  </tr>
-                ))}
+                {CATEGORY_CARDS.map((card) => {
+                  const v = VEHICLE_FLEET.find((item) => item.category === card.category);
+                  if (!v) return null;
+                  return (
+                    <tr key={card.category} className="hover:bg-[#F8FAFC]">
+                      <td className="py-3 px-4">
+                        <div className="font-semibold text-[#0A0A0A]">{card.title}</div>
+                        <div className="text-xs text-[#64748B]">{card.description}</div>
+                      </td>
+                      <td className="py-3 px-4 text-[#475569]">{card.seatsLabel}</td>
+                      <td className="py-3 px-4 font-semibold text-[#0A0A0A]">
+                        ₹{v.ratePerKmOneWay}/km
+                      </td>
+                      <td className="py-3 px-4 font-semibold text-[#DC2626]">
+                        ₹{v.ratePerKmRoundTrip}/km
+                      </td>
+                      <td className="py-3 px-4 text-[#475569]">₹{v.driverBataPerDay}/day</td>
+                      <td className="py-3 px-4 text-xs text-[#64748B]">
+                        TN • KL • KA • AP • PY
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

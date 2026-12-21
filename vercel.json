@@ -31,6 +31,6 @@
     }
   ],
   "rewrites": [
-    { "source": "/((?!api/|assets/|brand-logo\\.png|app-icon\\.jpg|logo\\.jpg|logo\\.svg|favicon\\.svg|hero-car\\.jpg|manifest\\.webmanifest|sw\\.js|robots\\.txt|sitemap\\.xml).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|vehicles/|brand-logo\\.png|app-icon\\.jpg|logo\\.jpg|logo\\.svg|favicon\\.svg|hero-car\\.jpg|manifest\\.webmanifest|sw\\.js|robots\\.txt|sitemap\\.xml).*)", "destination": "/index.html" }
   ]
 }

@@ -4,9 +4,20 @@ export type VehicleCategory =
   | 'All'
   | 'Hatchback'
   | 'Sedan'
-  | 'SUV / MUV'
-  | 'Luxury'
-  | 'Tempo Traveller';
+  | 'SUV'
+  | 'Premium Innova Crysta'
+  | 'Force Urbania / Tempo Traveller';
+
+export interface CategoryCardMeta {
+  category: Exclude<VehicleCategory, 'All'>;
+  title: string;
+  seatsLabel: string;
+  ctaLabel: string;
+  rating: string;
+  badge?: string;
+  imageUrl: string;
+  description: string;
+}
 
 export type HourlyPackage = '4hr_40km' | '8hr_80km' | '12hr_120km';
 
@@ -29,9 +40,10 @@ export interface VehicleOption {
   models: string;
   tagline: string;
   seats: number;
+  seatLabel?: string;
   bags: number;
   ac: boolean;
-  fuel: 'Petrol / CNG' | 'Diesel' | 'Petrol / Hybrid' | 'Electric / Hybrid';
+  fuel: 'Petrol' | 'CNG' | 'Petrol / CNG' | 'Diesel' | 'Petrol / Hybrid' | 'Hybrid' | 'Electric / Hybrid';
   transmission: 'Manual' | 'Automatic';
   ratePerKmOneWay: number;
   ratePerKmRoundTrip: number;
