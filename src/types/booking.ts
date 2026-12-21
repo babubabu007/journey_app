@@ -100,6 +100,7 @@ export interface ConfirmedBooking {
   createdAt: string;
   status: 'Confirmed' | 'Dispatch Assigned' | 'Completed' | 'Cancelled';
   reviewed?: boolean;
+  durationMin?: number;
   search: SearchQuery;
   vehicle: VehicleOption;
   fare: FareBreakdown;

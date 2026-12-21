@@ -32,6 +32,7 @@ interface BookingModalProps {
   search: SearchQuery;
   vehicle: VehicleOption | null;
   fare: FareBreakdown | null;
+  durationMin?: number;
   onConfirmBooking: (booking: ConfirmedBooking) => void;
 }
 
@@ -41,6 +42,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   search,
   vehicle,
   fare,
+  durationMin,
   onConfirmBooking,
 }) => {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
@@ -117,6 +119,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         timeStyle: 'short',
       }),
       status: 'Confirmed',
+      durationMin,
       search,
       vehicle,
       fare,

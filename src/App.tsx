@@ -411,6 +411,7 @@ export function App() {
         search={search}
         vehicle={selectedVehicle}
         fare={selectedFare}
+        durationMin={routeDistance.durationMin}
         onConfirmBooking={handleConfirmBooking}
       />
 
