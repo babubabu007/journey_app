@@ -77,9 +77,9 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
   return (
     <section id="reviews" className="py-7 sm:py-12 bg-[#F8FAFC] border-b border-[#E2E8F0]">
       <div className="max-w-5xl mx-auto px-3.5 sm:px-6">
-        <div className="flex items-center justify-between gap-3 mb-4 sm:mb-6">
-          <div>
-            <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 mb-4 sm:mb-6">
+          <div className="min-w-0">
+            <div className="flex items-center flex-wrap gap-2">
               <h2 className="font-display font-bold text-base sm:text-xl text-[#0A0A0A]">
                 Customer Reviews
               </h2>
@@ -103,12 +103,12 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
           </button>
         </div>
 
-        {/* Reviews Grid (Horizontal swipe on mobile, 3-col on desktop) */}
-        <div className="flex md:grid md:grid-cols-3 gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1">
+        {/* Reviews Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3">
           {reviews.map((rev) => (
             <div
               key={rev.id}
-              className="min-w-[260px] md:min-w-0 snap-start bg-white rounded-xl border border-[#E2E8F0] p-4 flex flex-col justify-between gap-3 shrink-0"
+              className="bg-white rounded-xl border border-[#E2E8F0] p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">

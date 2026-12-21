@@ -27,33 +27,35 @@ export const PopularRoutesAndTariffs: React.FC<PopularRoutesAndTariffsProps> = (
             </p>
           </div>
 
-          <div className="flex md:grid md:grid-cols-3 gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3">
             {POPULAR_ROUTES.map((route) => (
               <button
                 key={route.id}
                 type="button"
                 onClick={() => onSelectRoute(route)}
-                className="min-w-[235px] sm:min-w-[260px] md:min-w-0 snap-start group text-left bg-[#F8FAFC] hover:bg-[#FEF2F2] rounded-xl border border-[#E2E8F0] hover:border-[#DC2626] p-3.5 transition-all flex flex-col justify-between gap-3 cursor-pointer shrink-0"
+                className="group text-left bg-[#F8FAFC] hover:bg-[#FEF2F2] rounded-xl border border-[#E2E8F0] hover:border-[#DC2626] p-3 sm:p-3.5 transition-all flex flex-col justify-between gap-2.5 sm:gap-3 cursor-pointer"
               >
                 <div>
-                  <div className="flex items-center justify-between text-[11px] text-[#64748B] mb-1.5">
-                    <span className="font-semibold text-[#DC2626]">{route.stateTag}</span>
-                    <span>
-                      {route.distanceKm} km • {route.duration}
+                  <div className="flex items-center justify-between gap-1 text-[10px] sm:text-[11px] text-[#64748B] mb-1">
+                    <span className="font-semibold text-[#DC2626] truncate">{route.stateTag}</span>
+                    <span className="shrink-0">
+                      {route.distanceKm} km
                     </span>
                   </div>
-                  <div className="font-display font-bold text-sm text-[#0A0A0A] flex items-center gap-1 flex-wrap">
+                  <div className="font-display font-bold text-xs sm:text-sm text-[#0A0A0A] flex items-center gap-1 flex-wrap leading-snug">
                     <span>{route.from.split(',')[0]}</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#DC2626]" />
+                    <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#DC2626] shrink-0" />
                     <span>{route.to.split(',')[0]}</span>
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between">
-                  <span className="font-display font-bold text-sm text-[#0A0A0A]">
-                    From {formatINR(route.startingFare)}
+                <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between gap-1">
+                  <span className="font-display font-bold text-xs sm:text-sm text-[#0A0A0A]">
+                    {formatINR(route.startingFare)}
                   </span>
-                  <span className="text-[11px] font-semibold text-[#DC2626]">Select →</span>
+                  <span className="text-[10px] sm:text-[11px] font-semibold text-[#DC2626]">
+                    Select →
+                  </span>
                 </div>
               </button>
             ))}

@@ -29,7 +29,7 @@ export const SplashScreen: React.FC = () => {
   return (
     <div
       aria-label="Loading Journey Car Rentals"
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-[#0068B5] via-[#004E8C] to-[#002D54] text-white transition-opacity duration-450 ${
+      className={`fixed inset-0 z-[60] flex flex-col items-center justify-center bg-gradient-to-br from-[#0068B5] via-[#004E8C] to-[#002D54] text-white transition-opacity duration-450 ${
         fading ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >

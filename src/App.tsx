@@ -353,7 +353,7 @@ export function App() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
-        className="fixed bottom-20 md:bottom-6 right-3.5 md:right-5 z-50 px-3.5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs shadow-lg flex items-center gap-1.5 transition-transform hover:scale-105"
+        className="fixed bottom-24 md:bottom-6 right-3.5 md:right-5 z-40 px-3.5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs shadow-lg flex items-center gap-1.5 transition-transform hover:scale-105"
       >
         <MessageCircle className="w-4 h-4" />
         <span>WhatsApp</span>
