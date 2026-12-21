@@ -101,7 +101,7 @@ export const VEHICLE_FLEET: VehicleOption[] = [
     rating: 4.8,
     tripsCompleted: 1420,
     features: ['Zero Surge Guarantee', '24/7 GPS Tracked', 'Verified Chauffeur', 'Clean AC Cabin'],
-    imageUrl: '',
+    imageUrl: '/vehicles/suzuki-wagonr.jpg',
   },
   {
     id: 'hatchback-xpres',
@@ -128,7 +128,7 @@ export const VEHICLE_FLEET: VehicleOption[] = [
     rating: 4.7,
     tripsCompleted: 980,
     features: ['Zero Surge Guarantee', '24/7 GPS Tracked', 'Verified Chauffeur', 'Clean AC Cabin'],
-    imageUrl: '',
+    imageUrl: '/vehicles/tata-xpres.jpg',
   },
   {
     id: 'hatchback-i10',
@@ -213,7 +213,7 @@ export const VEHICLE_FLEET: VehicleOption[] = [
     rating: 4.9,
     tripsCompleted: 2610,
     features: ['Ample Boot Space', 'Zero Surge Guarantee', 'Flight Delay Buffer', 'English/Tamil/Hindi Driver'],
-    imageUrl: '',
+    imageUrl: '/vehicles/toyota-etios.jpg',
   },
   {
     id: 'sedan-amaze',
@@ -240,7 +240,7 @@ export const VEHICLE_FLEET: VehicleOption[] = [
     rating: 4.8,
     tripsCompleted: 1180,
     features: ['Ample Boot Space', 'Zero Surge Guarantee', 'Flight Delay Buffer', 'Clean AC Cabin'],
-    imageUrl: '',
+    imageUrl: '/vehicles/honda-amaze.jpg',
   },
   {
     id: 'sedan-aura',
@@ -324,7 +324,7 @@ export const VEHICLE_FLEET: VehicleOption[] = [
     rating: 4.9,
     tripsCompleted: 1240,
     features: ['Dual AC Vents', 'Ghat Road Specialist', 'Roof Carrier Ready', 'Zero Surge Guarantee'],
-    imageUrl: '',
+    imageUrl: '/vehicles/kia-carens.jpg',
   },
   {
     id: 'suv-innova',
@@ -351,7 +351,7 @@ export const VEHICLE_FLEET: VehicleOption[] = [
     rating: 4.9,
     tripsCompleted: 1890,
     features: ['Dual AC Vents', 'Ghat Road Specialist', 'Roof Carrier Ready', 'Zero Surge Guarantee'],
-    imageUrl: '',
+    imageUrl: '/vehicles/toyota-innova.jpg',
   },
   {
     id: 'suv-marazzo',
@@ -378,7 +378,7 @@ export const VEHICLE_FLEET: VehicleOption[] = [
     rating: 4.8,
     tripsCompleted: 860,
     features: ['Surround Cool AC', 'Ghat Road Specialist', 'Roof Carrier Ready', 'Zero Surge Guarantee'],
-    imageUrl: '',
+    imageUrl: '/vehicles/mahindra-marazzo.jpg',
   },
 
   // ── Premium Innova Crysta ──
@@ -408,7 +408,7 @@ export const VEHICLE_FLEET: VehicleOption[] = [
     tripsCompleted: 2890,
     badge: 'Top Rated',
     features: ['Captain Seats', 'State Permit Active', 'Bottled Water & Wi-Fi', 'Senior Chauffeur'],
-    imageUrl: '',
+    imageUrl: '/vehicles/innova-crysta.jpg',
   },
   {
     id: 'crysta-hycross',
@@ -436,7 +436,7 @@ export const VEHICLE_FLEET: VehicleOption[] = [
     tripsCompleted: 740,
     badge: 'Premium',
     features: ['Ottoman Captain Seats', 'Hybrid Quiet Ride', 'State Permit Active', 'Senior Chauffeur'],
-    imageUrl: '',
+    imageUrl: '/vehicles/innova-hycross.jpg',
   },
 
   // ── Force Urbania / Tempo Traveller ──
@@ -467,7 +467,7 @@ export const VEHICLE_FLEET: VehicleOption[] = [
     tripsCompleted: 620,
     badge: 'Group Travel',
     features: ['12/14/16 Seater Options', 'Pushback Recliner Seats', 'Individual AC Louvers', 'Interstate Permit'],
-    imageUrl: '',
+    imageUrl: '/vehicles/force-urbania.jpg',
   },
   {
     id: 'van-tempo',
@@ -496,7 +496,7 @@ export const VEHICLE_FLEET: VehicleOption[] = [
     tripsCompleted: 920,
     badge: 'Group Travel',
     features: ['12/14/18 Seater Options', 'Pushback Recliner Seats', 'Dedicated Luggage Bay', 'Interstate Permit'],
-    imageUrl: '',
+    imageUrl: '/vehicles/tempo-traveller.jpg',
   },
 ];
 
