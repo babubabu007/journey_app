@@ -29,7 +29,7 @@ export const Header: React.FC<HeaderProps> = ({
           className="flex items-center gap-2 shrink-0"
         >
           <img
-            src="/brand-logo.png"
+            src="/brand-logo.webp"
             alt="Journey Car Rentals"
             className="h-9 sm:h-10 w-auto rounded-md object-contain"
           />

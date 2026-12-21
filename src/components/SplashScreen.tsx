@@ -29,23 +29,23 @@ export const SplashScreen: React.FC = () => {
   return (
     <div
       aria-label="Loading Journey Car Rentals"
-      className={`fixed inset-0 z-[60] flex flex-col items-center justify-center bg-gradient-to-br from-[#0068B5] via-[#004E8C] to-[#002D54] text-white transition-opacity duration-450 ${
+      className={`fixed inset-0 z-[60] flex flex-col items-center justify-center bg-gradient-to-br from-[#161616] via-[#0A0A0A] to-[#240707] text-white transition-opacity duration-450 ${
         fading ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
       {/* Flicker / pulse shortcut launch logo */}
       <div className="flex flex-col items-center gap-5 animate-[pulse_0.9s_ease-in-out_infinite]">
-        <div className="w-24 h-24 rounded-3xl bg-white/15 backdrop-blur-md p-1.5 shadow-2xl border border-white/30 flex items-center justify-center overflow-hidden">
+        <div className="w-24 h-24 rounded-3xl bg-[#0A0A0A] p-1.5 shadow-2xl border border-[#DC2626]/40 flex items-center justify-center overflow-hidden">
           <img
-            src="/app-icon.jpg"
+            src="/app-icon.webp"
             alt="Journey Car Rentals"
             className="w-full h-full object-cover rounded-2xl"
           />
         </div>
         <img
-          src="/brand-logo.png"
+          src="/brand-logo.webp"
           alt="Journey Car Rentals"
-          className="h-10 w-auto object-contain rounded-md shadow-lg"
+          className="h-11 w-auto object-contain rounded-md"
         />
       </div>
     </div>
