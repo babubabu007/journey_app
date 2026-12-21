@@ -196,7 +196,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs sm:p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 pt-safe sm:pt-0 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs sm:p-4 overflow-y-auto">
       <div className="bg-white w-full max-w-xl rounded-t-2xl sm:rounded-2xl border border-[#E2E8F0] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
         {/* Modal Header */}
         <div className="px-4 sm:px-5 py-3.5 bg-[#0A0A0A] text-white flex items-center justify-between shrink-0">

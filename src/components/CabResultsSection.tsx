@@ -679,7 +679,6 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                         alt={card.title}
                         width={300}
                         height={224}
-                        loading="lazy"
                         decoding="async"
                         className={`max-h-full max-w-full w-auto h-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105 ${
                           card.category === 'Force Urbania / Tempo Traveller'
