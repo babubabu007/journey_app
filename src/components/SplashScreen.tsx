@@ -33,20 +33,17 @@ export const SplashScreen: React.FC = () => {
         fading ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
-      {/* Flicker / pulse shortcut launch logo */}
-      <div className="flex flex-col items-center gap-5 animate-[pulse_0.9s_ease-in-out_infinite]">
-        <div className="w-24 h-24 rounded-3xl bg-[#0A0A0A] p-1.5 shadow-2xl border border-[#DC2626]/40 flex items-center justify-center overflow-hidden">
-          <img
-            src="/app-icon.webp"
-            alt="Journey Car Rentals"
-            className="w-full h-full object-cover rounded-2xl"
-          />
-        </div>
+      <div className="flex flex-col items-center gap-5 px-6 animate-splash-drive">
         <img
           src="/brand-logo.webp"
           alt="Journey Car Rentals"
-          className="h-11 w-auto object-contain rounded-md"
+          className="h-14 sm:h-16 w-auto object-contain"
         />
+
+        {/* Smooth red highway sweep bar (replaces blinking pulse) */}
+        <div className="w-40 h-1 rounded-full bg-white/10 overflow-hidden">
+          <div className="w-1/2 h-full rounded-full bg-gradient-to-r from-transparent via-[#DC2626] to-[#EF4444] animate-splash-road" />
+        </div>
       </div>
     </div>
   );

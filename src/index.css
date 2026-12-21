@@ -64,6 +64,34 @@
   animation: fadeUp 0.35s ease-out both;
 }
 
+@keyframes splashLogoDrive {
+  0% {
+    opacity: 0;
+    transform: translateX(-22px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes splashRoadSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.animate-splash-drive {
+  animation: splashLogoDrive 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-splash-road {
+  animation: splashRoadSweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
