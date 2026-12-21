@@ -6,7 +6,7 @@ import App from './App.tsx';
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register('/sw.js?v=4')
+      .register('/sw.js?v=5')
       .then((reg) => {
         reg.update().catch(() => {});
       })

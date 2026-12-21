@@ -1,5 +1,14 @@
-const CACHE_NAME = 'journey-cabs-v4';
-const APP_SHELL = ['/', '/index.html', '/brand-logo.webp', '/app-icon.webp', '/manifest.webmanifest'];
+const CACHE_NAME = 'journey-cabs-v5';
+const APP_SHELL = [
+  '/',
+  '/index.html',
+  '/brand-logo.webp',
+  '/app-icon.webp',
+  '/splash-j-white.webp',
+  '/splash-j-brand.webp',
+  '/splash-wordmark-dark.webp',
+  '/manifest.webmanifest',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

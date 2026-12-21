@@ -31,6 +31,6 @@
     }
   ],
   "rewrites": [
-    { "source": "/((?!api/|assets/|vehicles/|brand-logo\\.webp|app-icon\\.webp|hero-car\\.jpg|manifest\\.webmanifest|sw\\.js|robots\\.txt|sitemap\\.xml).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|vehicles/|brand-logo\\.webp|app-icon\\.webp|splash-j-white\\.webp|splash-j-brand\\.webp|splash-wordmark-dark\\.webp|hero-car\\.jpg|manifest\\.webmanifest|sw\\.js|robots\\.txt|sitemap\\.xml).*)", "destination": "/index.html" }
   ]
 }

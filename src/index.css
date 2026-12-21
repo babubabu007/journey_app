@@ -64,49 +64,204 @@
   animation: fadeUp 0.35s ease-out both;
 }
 
-@keyframes splashJCompress {
-  0% {
-    opacity: 1;
-    transform: scale(4.2) translateX(0);
-  }
-  52% {
-    opacity: 1;
-    transform: scale(1) translateX(0);
-  }
-  72% {
-    opacity: 0;
-    transform: scale(0.86) translateX(-48px);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(0.86) translateX(-48px);
+/* ── Cinematic 4.2s Motion-Video Splash Intro ── */
+.splash-lockup {
+  --j-center-offset: 94px;
+  --j-start-scale: 4.5;
+}
+@media (min-width: 640px) {
+  .splash-lockup {
+    --j-center-offset: 124px;
+    --j-start-scale: 5.6;
   }
 }
 
-@keyframes splashWordmarkReveal {
+/* Expanding pure-white iris bloom from behind the shrinking J */
+@keyframes splashWhiteIris {
   0%,
+  36% {
+    clip-path: circle(0% at 50% 50%);
+  }
+  62% {
+    clip-path: circle(155% at 50% 50%);
+  }
+  100% {
+    clip-path: circle(155% at 50% 50%);
+  }
+}
+
+/* Giant white J fills full red screen for ~1s, slowly shrinks, glides left into lockup */
+@keyframes splashMarkMotion {
+  0% {
+    transform: translateX(var(--j-center-offset)) scale(var(--j-start-scale));
+  }
+  20% {
+    transform: translateX(var(--j-center-offset)) scale(3.5);
+  }
+  44% {
+    transform: translateX(var(--j-center-offset)) scale(1.02);
+  }
+  50% {
+    transform: translateX(var(--j-center-offset)) scale(1);
+  }
+  66% {
+    transform: translateX(0) scale(1);
+  }
+  100% {
+    transform: translateX(0) scale(1);
+  }
+}
+
+/* White silhouette fades out crisply right as white iris opens underneath */
+@keyframes splashWhiteToBrand {
+  0%,
+  39% {
+    opacity: 1;
+  }
   46% {
     opacity: 0;
-    transform: scale(0.92) translateX(14px);
   }
-  78% {
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Brand-colored J (#0A0A0A + #DC2626 arrow) pops in synced with white iris */
+@keyframes splashBrandFadeIn {
+  0%,
+  39% {
+    opacity: 0;
+  }
+  47% {
     opacity: 1;
-    transform: scale(1) translateX(0);
   }
   100% {
     opacity: 1;
-    transform: scale(1) translateX(0);
   }
 }
 
-.animate-splash-j-compress {
-  animation: splashJCompress 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+/* Subtle crimson shockwave ring expanding as J settles */
+@keyframes splashRingPulse {
+  0%,
+  40% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  48% {
+    opacity: 0.4;
+  }
+  70% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(3.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(3.1);
+  }
+}
+
+/* Motion-studio mask wipe for JOURNEY CAR RENTALS wordmark */
+@keyframes splashWordmarkWipe {
+  0%,
+  56% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-16px);
+  }
+  62% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+    clip-path: inset(0 0% 0 0);
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0% 0 0);
+    transform: translateX(0);
+  }
+}
+
+/* Crisp red accent speed-line drawing under wordmark */
+@keyframes splashAccentDraw {
+  0%,
+  64% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  70% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+/* Full overlay smooth cinema exit reveal */
+@keyframes splashOverlayExit {
+  0%,
+  86% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.03);
+    visibility: hidden;
+  }
+}
+
+.animate-splash-overlay {
+  animation: splashOverlayExit 4.2s ease-in-out forwards;
+  will-change: opacity, transform;
+}
+
+.animate-splash-iris {
+  animation: splashWhiteIris 4.2s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  will-change: clip-path;
+}
+
+.animate-splash-mark-motion {
+  animation: splashMarkMotion 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+}
+
+.animate-splash-white-mark {
+  animation: splashWhiteToBrand 4.2s ease-out forwards;
+  will-change: opacity;
+}
+
+.animate-splash-brand-mark {
+  animation: splashBrandFadeIn 4.2s ease-out forwards;
+  will-change: opacity;
+}
+
+.animate-splash-ring {
+  animation: splashRingPulse 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: transform, opacity;
 }
 
-.animate-splash-wordmark {
-  animation: splashWordmarkReveal 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.animate-splash-wordmark-wipe {
+  animation: splashWordmarkWipe 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, clip-path, opacity;
+}
+
+.animate-splash-accent {
+  animation: splashAccentDraw 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform-origin: left center;
   will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-splash-overlay {
+    animation-duration: 0.8s;
+  }
 }
 
 .no-scrollbar::-webkit-scrollbar {
