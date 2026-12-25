@@ -601,7 +601,7 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6 items-stretch">
+          <div className="grid grid-cols-1 gap-3 sm:gap-4">
             {CATEGORY_CARDS.map((card) => {
               const sampleVehicles = allEnriched.filter(
                 (item) => item.vehicle.category === card.category
@@ -624,11 +624,27 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                       onOpenFleetCategory(card.category);
                     }
                   }}
-                  className="group rounded-[18px] sm:rounded-[24px] p-3 sm:p-6 flex flex-col justify-between shadow-sm border border-[#DFDCE8] bg-white text-[#212121] h-full hover:border-[#212121] transition-colors cursor-pointer text-left"
+                  className="group rounded-xl sm:rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-3 sm:gap-5 shadow-xs border border-[#DFDCE8] bg-white text-[#212121] hover:border-[#DC2626] transition-colors cursor-pointer text-left"
                 >
-                  <div>
-                    {/* Top Row: Star Rating + Red Badge */}
-                    <div className="flex items-center justify-between min-h-[22px] sm:min-h-[26px] mb-1">
+                  {/* Left: Compact Rectangular Side-Profile Vehicle Image */}
+                  <div className="w-24 h-16 sm:w-44 sm:h-24 rounded-lg bg-[#F6F5FA] flex items-center justify-center p-1.5 shrink-0">
+                    <img
+                      src={card.imageUrl}
+                      alt={card.title}
+                      width={176}
+                      height={96}
+                      decoding="async"
+                      className={`max-h-full max-w-full w-auto h-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105 ${
+                        card.category === 'Force Urbania / Tempo Traveller'
+                          ? 'brightness-[1.06] contrast-[1.06]'
+                          : ''
+                      }`}
+                    />
+                  </div>
+
+                  {/* Middle: Category Title, Rating, Badge & Specs */}
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <div className="flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-[#DC2626]">
                         <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-[#DC2626] text-[#DC2626]" />
                         <span className="text-[#212121] font-medium">{card.rating}</span>
@@ -644,51 +660,34 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                       )}
                     </div>
 
-                    {/* Side-Profile Vehicle Image */}
-                    <div className="relative h-24 sm:h-52 lg:h-56 w-full flex items-center justify-center my-1.5 sm:my-3 px-0.5 sm:px-1">
-                      <img
-                        src={card.imageUrl}
-                        alt={card.title}
-                        width={300}
-                        height={224}
-                        decoding="async"
-                        className={`max-h-full max-w-full w-auto h-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105 ${
-                          card.category === 'Force Urbania / Tempo Traveller'
-                            ? 'brightness-[1.06] contrast-[1.06]'
-                            : ''
-                        }`}
-                      />
-                    </div>
+                    <h3 className="text-[14px] sm:text-[18px] font-bold leading-tight text-[#212121] truncate">
+                      {card.title}
+                    </h3>
 
-                    {/* Bottom Info Row */}
-                    <div className="mt-2 sm:mt-4 flex flex-col sm:grid sm:grid-cols-12 gap-1 sm:gap-2 items-start text-left">
-                      <div className="sm:col-span-7 sm:pr-1 w-full">
-                        <h3 className="text-[13px] sm:text-base font-bold leading-tight text-[#212121] sm:min-h-[2.5rem] flex items-start">
-                          {card.title}
-                        </h3>
-                        <div className="text-xs sm:text-sm font-bold mt-0.5 sm:mt-1 text-[#212121]">
-                          From {formatINR(startingFare)}{' '}
-                          <span className="text-[10px] sm:text-[11px] font-normal text-[#6F6E73]">
-                            (₹{perKm}/km)
-                          </span>
-                        </div>
-                      </div>
-                      <div className="sm:col-span-5 flex sm:block items-center gap-2 sm:space-y-1 sm:text-right w-full">
-                        <div className="text-[10px] sm:text-xs font-normal flex items-center sm:justify-end gap-1 text-[#6F6E73]">
-                          <Users className="w-3 h-3 text-[#212121] shrink-0" />
-                          <span>{card.seatsLabel}</span>
-                        </div>
-                        <div className="text-[10px] sm:text-xs font-normal hidden sm:flex items-center justify-end gap-1.5 text-[#6F6E73]">
-                          <Snowflake className="w-3 h-3 text-[#212121] shrink-0" />
-                          <span>Air Conditioner</span>
-                        </div>
-                      </div>
+                    <div className="flex items-center gap-3 text-[11px] sm:text-xs text-[#6F6E73]">
+                      <span className="inline-flex items-center gap-1">
+                        <Users className="w-3 h-3 text-[#212121] shrink-0" />
+                        {card.seatsLabel}
+                      </span>
+                      <span className="hidden sm:inline-flex items-center gap-1">
+                        <Snowflake className="w-3 h-3 text-[#212121] shrink-0" />
+                        Air Conditioner
+                      </span>
                     </div>
                   </div>
 
-                  {/* CTA Pill */}
-                  <div className="pt-2.5 sm:pt-4 mt-1.5 sm:mt-2">
-                    <span className="w-full h-[34px] sm:h-[40px] rounded-full font-semibold text-[10px] sm:text-xs uppercase tracking-wider text-center flex items-center justify-center bg-[#212121] group-hover:bg-[#DC2626] text-white shadow-sm transition-colors">
+                  {/* Right: Starting Fare & CTA */}
+                  <div className="text-right shrink-0 flex flex-col items-end gap-1.5">
+                    <div>
+                      <div className="text-[14px] sm:text-[20px] font-extrabold text-[#212121] leading-tight">
+                        {formatINR(startingFare)}
+                      </div>
+                      <div className="text-[10px] sm:text-[11px] font-normal text-[#6F6E73]">
+                        ₹{perKm}/km
+                      </div>
+                    </div>
+
+                    <span className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-full font-semibold text-[10px] sm:text-xs uppercase tracking-wider text-center inline-flex items-center justify-center bg-[#212121] group-hover:bg-[#DC2626] text-white shadow-xs transition-colors whitespace-nowrap">
                       {card.ctaLabel}
                     </span>
                   </div>
