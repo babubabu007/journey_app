@@ -180,8 +180,8 @@ export function calculateFare(
   if (search.tripType === 'hourly') {
     const pkgFare = vehicle.hourlyRates[search.hourlyPackage];
     const pkgKm = search.hourlyPackage === '4hr_40km' ? 40 : search.hourlyPackage === '8hr_80km' ? 80 : 120;
-    const gstAmount = Math.round(pkgFare * 0.05);
-    const totalFare = pkgFare + gstAmount;
+    const gstAmount = 0;
+    const totalFare = pkgFare;
     return {
       distanceKm: pkgKm,
       billableKm: pkgKm,
@@ -202,8 +202,8 @@ export function calculateFare(
     const extraKm = Math.max(0, oneWayDistance - vehicle.airportIncludedKm);
     const baseFare = vehicle.airportBaseFare + extraKm * vehicle.extraKmRate;
     const estimatedTollAndPermit = oneWayDistance > 40 ? 140 : 0;
-    const gstAmount = Math.round(baseFare * 0.05);
-    const totalFare = baseFare + estimatedTollAndPermit + gstAmount;
+    const gstAmount = 0;
+    const totalFare = baseFare + estimatedTollAndPermit;
     return {
       distanceKm: oneWayDistance,
       billableKm: Math.max(oneWayDistance, vehicle.airportIncludedKm),
@@ -229,8 +229,8 @@ export function calculateFare(
     const baseFare = billableKm * perKmRate;
     const driverBata = days * vehicle.driverBataPerDay;
     const estimatedTollAndPermit = Math.round(oneWayDistance * 1.4) * 2;
-    const gstAmount = Math.round((baseFare + driverBata) * 0.05);
-    const totalFare = baseFare + driverBata + estimatedTollAndPermit + gstAmount;
+    const gstAmount = 0;
+    const totalFare = baseFare + driverBata + estimatedTollAndPermit;
     return {
       distanceKm: rawTotalKm,
       billableKm,
@@ -255,8 +255,8 @@ export function calculateFare(
   const baseFare = billableKm * perKmRate;
   const driverBata = vehicle.driverBataPerDay;
   const estimatedTollAndPermit = Math.round(oneWayDistance * 1.5);
-  const gstAmount = Math.round((baseFare + driverBata) * 0.05);
-  const totalFare = baseFare + driverBata + estimatedTollAndPermit + gstAmount;
+  const gstAmount = 0;
+  const totalFare = baseFare + driverBata + estimatedTollAndPermit;
 
   return {
     distanceKm: oneWayDistance,

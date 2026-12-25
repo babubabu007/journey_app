@@ -136,13 +136,17 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
   const pickupFmt = formatMmtDate(search.pickupDate);
   const returnFmt = formatMmtDate(search.returnDate);
 
-  const pickupCity = search.pickup.split(',')[0] || 'Select City';
-  const pickupSub = search.pickup.includes(',')
+  const pickupCity = search.pickup ? search.pickup.split(',')[0] : '';
+  const pickupSub = !search.pickup
+    ? 'Select pickup city'
+    : search.pickup.includes(',')
     ? search.pickup.split(',').slice(1).join(',').trim()
     : 'India';
 
-  const dropCity = search.drop.split(',')[0] || 'Select City';
-  const dropSub = search.drop.includes(',')
+  const dropCity = search.drop ? search.drop.split(',')[0] : '';
+  const dropSub = !search.drop
+    ? 'Select drop city'
+    : search.drop.includes(',')
     ? search.drop.split(',').slice(1).join(',').trim()
     : 'India';
 
@@ -224,7 +228,7 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
           <h1 className="text-[16px] sm:text-[22px] font-black tracking-tight drop-shadow-[0_1px_2px_rgba(255,255,255,0.85)]">
             Online Cab Booking — South India
           </h1>
-          {search.tripType !== 'hourly' && (
+          {search.tripType !== 'hourly' && search.pickup.trim() && search.drop.trim() && (
             <a
               href={mapsUrl}
               target="_blank"

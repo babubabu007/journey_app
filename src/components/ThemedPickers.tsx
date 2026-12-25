@@ -163,8 +163,8 @@ export const ThemedGuestsPicker: React.FC<ThemedGuestsPickerProps> = ({ value, o
           </div>
           <button
             type="button"
-            disabled={value >= 12}
-            onClick={() => onSelect(Math.min(12, value + 1))}
+            disabled={value >= 18}
+            onClick={() => onSelect(Math.min(18, value + 1))}
             aria-label="Increase guests"
             className="w-8 h-8 rounded-lg bg-[#DC2626] text-white flex items-center justify-center hover:bg-[#991B1B] disabled:opacity-40 cursor-pointer"
           >
@@ -173,7 +173,7 @@ export const ThemedGuestsPicker: React.FC<ThemedGuestsPickerProps> = ({ value, o
         </div>
 
         <div className="grid grid-cols-4 gap-1.5">
-          {[1, 2, 3, 4, 5, 6, 7, 12].map((n) => (
+          {[1, 2, 4, 6, 8, 12, 15, 18].map((n) => (
             <button
               key={n}
               type="button"
@@ -203,32 +203,75 @@ interface ThemedTimePickerProps {
   onSelect: (time: string) => void;
 }
 
+function to24Hour(displayTime: string): string {
+  const match = displayTime.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (!match) return '06:00';
+  let h = Number(match[1]);
+  const m = match[2];
+  const period = match[3].toUpperCase();
+  if (period === 'PM' && h < 12) h += 12;
+  if (period === 'AM' && h === 12) h = 0;
+  return `${String(h).padStart(2, '0')}:${m}`;
+}
+
+function to12Hour(time24: string): string {
+  const [hStr, mStr] = time24.split(':');
+  const hNum = Number(hStr);
+  if (isNaN(hNum) || !mStr) return '06:00 AM';
+  const period = hNum >= 12 ? 'PM' : 'AM';
+  const h12 = hNum % 12 === 0 ? 12 : hNum % 12;
+  return `${String(h12).padStart(2, '0')}:${mStr} ${period}`;
+}
+
 export const ThemedTimePicker: React.FC<ThemedTimePickerProps> = ({ value, times, onSelect }) => {
   return (
-    <div className="w-64 bg-white rounded-xl border border-[#E7E7E7] shadow-2xl overflow-hidden">
+    <div className="w-72 bg-white rounded-xl border border-[#E7E7E7] shadow-2xl overflow-hidden">
       <div className="px-3.5 py-2.5 bg-[#0A0A0A] text-white flex items-center gap-2">
         <Clock className="w-3.5 h-3.5 text-[#EF4444]" />
         <span className="text-[11px] font-bold uppercase tracking-wider">Pickup Time (IST)</span>
       </div>
 
-      <div className="p-3 grid grid-cols-3 gap-1.5">
-        {times.map((t) => {
-          const active = value === t;
-          return (
-            <button
-              key={t}
-              type="button"
-              onClick={() => onSelect(t)}
-              className={`py-2 px-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                active
-                  ? 'bg-[#DC2626] text-white shadow-xs'
-                  : 'bg-[#F5F5F5] text-[#0A0A0A] hover:bg-[#FEF2F2] hover:text-[#DC2626]'
-              }`}
-            >
-              {t}
-            </button>
-          );
-        })}
+      <div className="p-3 space-y-3">
+        <div className="bg-[#F5F5F5] rounded-xl p-2.5 border border-[#E5E5E5]">
+          <label className="block text-[10px] font-bold uppercase tracking-wider text-[#525252] mb-1">
+            Any Preferred Time
+          </label>
+          <input
+            type="time"
+            value={to24Hour(value)}
+            onChange={(e) => {
+              if (e.target.value) {
+                onSelect(to12Hour(e.target.value));
+              }
+            }}
+            className="w-full bg-white border border-[#E5E5E5] rounded-lg px-2.5 py-1.5 text-[13px] font-bold text-[#0A0A0A] focus:outline-none focus:border-[#DC2626] cursor-pointer"
+          />
+        </div>
+
+        <div>
+          <div className="text-[10px] font-bold uppercase tracking-wider text-[#737373] mb-1.5">
+            Quick Presets
+          </div>
+          <div className="grid grid-cols-3 gap-1.5">
+            {times.map((t) => {
+              const active = value === t;
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => onSelect(t)}
+                  className={`py-1.5 px-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#DC2626] text-white shadow-xs'
+                      : 'bg-[#F5F5F5] text-[#0A0A0A] hover:bg-[#FEF2F2] hover:text-[#DC2626]'
+                  }`}
+                >
+                  {t}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </div>
   );

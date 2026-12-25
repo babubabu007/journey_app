@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
-  ArrowUpRight,
   Bus,
   Calendar,
   Car,
@@ -64,8 +63,6 @@ interface VehicleTiltCardProps {
   fare: FareBreakdown;
   search: SearchQuery;
   index: number;
-  isExpanded: boolean;
-  onToggleExpand: () => void;
   onSelect: () => void;
 }
 
@@ -74,8 +71,6 @@ const VehicleTiltCard: React.FC<VehicleTiltCardProps> = ({
   fare,
   search,
   index,
-  isExpanded,
-  onToggleExpand,
   onSelect,
 }) => {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
@@ -174,24 +169,9 @@ const VehicleTiltCard: React.FC<VehicleTiltCardProps> = ({
 
           {/* Middle Content */}
           <div className="p-2.5 sm:p-5 text-left space-y-1.5 sm:space-y-2.5 flex-1">
-            <div className="flex items-center justify-between gap-1.5">
-              <h3 className="text-[13px] sm:text-[18px] font-bold leading-[1.3] text-[#212121] truncate">
-                {vehicle.name}
-              </h3>
-              <button
-                type="button"
-                onClick={onToggleExpand}
-                title={isExpanded ? 'Hide fare breakdown' : 'View fare breakdown'}
-                aria-label={isExpanded ? 'Hide fare breakdown' : 'View fare breakdown'}
-                className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full border flex items-center justify-center shrink-0 transition-all cursor-pointer ${
-                  isExpanded
-                    ? 'bg-[#DC2626] text-white border-[#DC2626]'
-                    : 'bg-[#F6F5FA] border-[#DFDCE8] text-[#6F6E73] group-hover:bg-[#212121] group-hover:text-white group-hover:border-[#212121]'
-                }`}
-              >
-                <ArrowUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-              </button>
-            </div>
+            <h3 className="text-[13px] sm:text-[18px] font-bold leading-[1.3] text-[#212121] truncate">
+              {vehicle.name}
+            </h3>
 
             <p className="text-[10px] sm:text-xs text-[#6F6E73] truncate">{vehicle.models}</p>
 
@@ -217,33 +197,27 @@ const VehicleTiltCard: React.FC<VehicleTiltCardProps> = ({
               </div>
             )}
 
-            {/* Expandable Fare Breakdown */}
-            {isExpanded && (
-              <div className="mt-1.5 p-2.5 sm:p-3 rounded-[14px] sm:rounded-[16px] bg-[#F6F5FA] border border-[#DFDCE8] grid grid-cols-2 gap-1.5 sm:gap-2 text-[10px] sm:text-[11px]">
-                <div>
-                  <span className="text-[#6F6E73]">Base ({fare.billableKm} km)</span>
-                  <div className="font-bold text-[#212121]">{formatINR(fare.baseFare)}</div>
-                </div>
-                <div>
-                  <span className="text-[#6F6E73]">Driver Bata</span>
-                  <div className="font-bold text-[#212121]">
-                    {fare.driverBata > 0 ? formatINR(fare.driverBata) : 'Included'}
-                  </div>
-                </div>
-                <div>
-                  <span className="text-[#6F6E73]">Est. Tolls</span>
-                  <div className="font-bold text-[#212121]">
-                    {fare.estimatedTollAndPermit > 0
-                      ? formatINR(fare.estimatedTollAndPermit)
-                      : 'At actuals'}
-                  </div>
-                </div>
-                <div>
-                  <span className="text-[#6F6E73]">GST (5%)</span>
-                  <div className="font-bold text-[#212121]">{formatINR(fare.gstAmount)}</div>
+            {/* Fare Breakdown (Always visible by default, no GST) */}
+            <div className="mt-1.5 p-2.5 sm:p-3 rounded-[14px] sm:rounded-[16px] bg-[#F6F5FA] border border-[#DFDCE8] grid grid-cols-3 gap-1.5 sm:gap-2 text-[10px] sm:text-[11px]">
+              <div>
+                <span className="text-[#6F6E73]">Base ({fare.billableKm} km)</span>
+                <div className="font-bold text-[#212121]">{formatINR(fare.baseFare)}</div>
+              </div>
+              <div>
+                <span className="text-[#6F6E73]">Driver Bata</span>
+                <div className="font-bold text-[#212121]">
+                  {fare.driverBata > 0 ? formatINR(fare.driverBata) : 'Included'}
                 </div>
               </div>
-            )}
+              <div>
+                <span className="text-[#6F6E73]">Est. Tolls</span>
+                <div className="font-bold text-[#212121]">
+                  {fare.estimatedTollAndPermit > 0
+                    ? formatINR(fare.estimatedTollAndPermit)
+                    : 'At actuals'}
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Bottom Rate & Action Footer */}
@@ -313,7 +287,6 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
   const [fuelFilter, setFuelFilter] = useState<FuelFilter>('All');
   const [vehicleSearch, setVehicleSearch] = useState('');
   const [sortBy, setSortBy] = useState<'price_asc' | 'rating_desc' | 'seats_desc'>('price_asc');
-  const [expandedFareId, setExpandedFareId] = useState<string | null>(null);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   // Sync local filter state when navigating into /fleet?category=...
@@ -323,7 +296,6 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
       setTransmissionFilter('All');
       setFuelFilter('All');
       setVehicleSearch('');
-      setExpandedFareId(null);
       setMobileFiltersOpen(false);
     }
   }, [activeFleetCategory]);
@@ -868,10 +840,6 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                       fare={fare}
                       search={search}
                       index={index}
-                      isExpanded={expandedFareId === vehicle.id}
-                      onToggleExpand={() =>
-                        setExpandedFareId(expandedFareId === vehicle.id ? null : vehicle.id)
-                      }
                       onSelect={() => onSelectVehicle(vehicle, fare)}
                     />
                   ))}

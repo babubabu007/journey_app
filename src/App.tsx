@@ -18,7 +18,7 @@ import type {
   VehicleCategory,
   VehicleOption,
 } from './types/booking';
-import { estimateDistanceKm, isSameCityTrip } from './utils/fareEngine';
+import { isSameCityTrip } from './utils/fareEngine';
 import { fetchOrsDrivingDistance, isPlaceInServiceArea } from './utils/orsDistance';
 
 const STORAGE_KEY = 'journey_car_rentals_bookings_v1';
@@ -69,8 +69,8 @@ function getTodayISO(offsetDays = 0): string {
 export function App() {
   const [search, setSearch] = useState<SearchQuery>({
     tripType: 'oneway',
-    pickup: 'Coimbatore Junction, TN',
-    drop: 'Ooty (Udhagamandalam), TN',
+    pickup: '',
+    drop: '',
     pickupDate: getTodayISO(1),
     returnDate: getTodayISO(3),
     pickupTime: '06:00 AM',
@@ -78,11 +78,11 @@ export function App() {
     hourlyPackage: '8hr_80km',
   });
 
-  const [routeDistance, setRouteDistance] = useState<RouteDistanceResult>(() => ({
-    distanceKm: estimateDistanceKm('Coimbatore Junction, TN', 'Ooty (Udhagamandalam), TN', 'oneway'),
-    durationMin: 160,
+  const [routeDistance, setRouteDistance] = useState<RouteDistanceResult>({
+    distanceKm: 0,
+    durationMin: 0,
     source: 'fallback',
-  }));
+  });
   const [isCalculatingDistance, setIsCalculatingDistance] = useState(false);
 
   const [selectedVehicle, setSelectedVehicle] = useState<VehicleOption | null>(null);
