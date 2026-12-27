@@ -19,7 +19,12 @@ export interface CategoryCardMeta {
   description: string;
 }
 
-export type HourlyPackage = '4hr_40km' | '8hr_80km' | '12hr_120km';
+export type HourlyPackage =
+  | '4hr_40km'
+  | '8hr_80km'
+  | '12hr_120km'
+  | '5hr_50km'
+  | '10hr_100km';
 
 export interface HubLocation {
   id: string;
@@ -48,7 +53,14 @@ export interface VehicleOption {
   ratePerKmOneWay: number;
   ratePerKmRoundTrip: number;
   driverBataPerDay: number;
-  hourlyRates: Record<HourlyPackage, number>;
+  hourlyRates: Partial<Record<HourlyPackage, number>> & {
+    '4hr_40km'?: number;
+    '8hr_80km'?: number;
+    '12hr_120km'?: number;
+    '5hr_50km'?: number;
+    '10hr_100km'?: number;
+  };
+  nonAcDiscountPerKm?: number;
   airportBaseFare: number;
   airportIncludedKm: number;
   extraKmRate: number;

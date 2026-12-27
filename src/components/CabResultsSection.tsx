@@ -61,6 +61,10 @@ interface VehicleTiltCardProps {
   fare: FareBreakdown;
   search: SearchQuery;
   index: number;
+  nonAc: boolean;
+  onToggleNonAc: (val: boolean) => void;
+  vanPackage: '5hr_50km' | '10hr_100km';
+  onSelectVanPackage: (pkg: '5hr_50km' | '10hr_100km') => void;
   onSelect: () => void;
 }
 
@@ -69,6 +73,10 @@ const VehicleTiltCard: React.FC<VehicleTiltCardProps> = ({
   fare,
   search,
   index,
+  nonAc,
+  onToggleNonAc,
+  vanPackage,
+  onSelectVanPackage,
   onSelect,
 }) => {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
@@ -196,6 +204,64 @@ const VehicleTiltCard: React.FC<VehicleTiltCardProps> = ({
               );
             })()}
 
+            {/* Selectable A/C vs Non-A/C option on Tempo Traveller cards */}
+            {vehicle.nonAcDiscountPerKm && search.tripType !== 'hourly' && (
+              <div className="pt-1 flex items-center gap-1.5">
+                <span className="text-[10px] font-bold uppercase text-[#6F6E73]">Cabin:</span>
+                <button
+                  type="button"
+                  onClick={() => onToggleNonAc(false)}
+                  className={`px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold border transition-colors cursor-pointer ${
+                    !nonAc
+                      ? 'bg-[#212121] text-white border-[#212121]'
+                      : 'bg-white text-[#6F6E73] border-[#DFDCE8] hover:border-[#212121]'
+                  }`}
+                >
+                  A/C (₹{vehicle.ratePerKmRoundTrip}/km)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onToggleNonAc(true)}
+                  className={`px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold border transition-colors cursor-pointer ${
+                    nonAc
+                      ? 'bg-[#DC2626] text-white border-[#DC2626]'
+                      : 'bg-white text-[#6F6E73] border-[#DFDCE8] hover:border-[#DC2626]'
+                  }`}
+                >
+                  Non-A/C (₹{vehicle.ratePerKmRoundTrip - vehicle.nonAcDiscountPerKm}/km)
+                </button>
+              </div>
+            )}
+
+            {/* Selectable 5 Hrs / 50 Km & 10 Hrs / 100 Km for Force Urbania / Tempo Traveller */}
+            {isVanCategory && search.tripType === 'hourly' && (
+              <div className="pt-1 flex items-center gap-1.5 flex-wrap">
+                <span className="text-[10px] font-bold uppercase text-[#6F6E73]">Package:</span>
+                <button
+                  type="button"
+                  onClick={() => onSelectVanPackage('5hr_50km')}
+                  className={`px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold border transition-colors cursor-pointer ${
+                    vanPackage === '5hr_50km'
+                      ? 'bg-[#DC2626] text-white border-[#DC2626]'
+                      : 'bg-white text-[#6F6E73] border-[#DFDCE8] hover:border-[#DC2626]'
+                  }`}
+                >
+                  5 Hrs / 50 Km
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSelectVanPackage('10hr_100km')}
+                  className={`px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold border transition-colors cursor-pointer ${
+                    vanPackage === '10hr_100km'
+                      ? 'bg-[#DC2626] text-white border-[#DC2626]'
+                      : 'bg-white text-[#6F6E73] border-[#DFDCE8] hover:border-[#DC2626]'
+                  }`}
+                >
+                  10 Hrs / 100 Km
+                </button>
+              </div>
+            )}
+
             {/* Fare Breakdown (Always visible by default, no GST) */}
             <div className="mt-1.5 p-2.5 sm:p-3 rounded-[14px] sm:rounded-[16px] bg-[#F6F5FA] border border-[#DFDCE8] grid grid-cols-3 gap-1.5 sm:gap-2 text-[10px] sm:text-[11px]">
               <div>
@@ -294,6 +360,10 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
   const [vehicleSearch, setVehicleSearch] = useState('');
   const [sortBy, setSortBy] = useState<'price_asc' | 'rating_desc' | 'seats_desc'>('price_asc');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [nonAcByVehicleId, setNonAcByVehicleId] = useState<Record<string, boolean>>({});
+  const [vanPackageByVehicleId, setVanPackageByVehicleId] = useState<
+    Record<string, '5hr_50km' | '10hr_100km'>
+  >({});
 
   // Sync local filter state when navigating into /fleet?category=...
   useEffect(() => {
@@ -313,12 +383,22 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
   const allEnriched = useMemo(
     () =>
       VEHICLE_FLEET.filter((v) => !v.roundTripAndLocalOnly || allowRoundTripVans).map(
-        (vehicle) => ({
-          vehicle,
-          fare: calculateFare(vehicle, search, liveDistanceKm),
-        })
+        (vehicle) => {
+          const nonAc = Boolean(nonAcByVehicleId[vehicle.id]);
+          const vanPackage =
+            vanPackageByVehicleId[vehicle.id] ??
+            (search.hourlyPackage === '5hr_50km' || search.hourlyPackage === '4hr_40km'
+              ? '5hr_50km'
+              : '10hr_100km');
+          return {
+            vehicle,
+            nonAc,
+            vanPackage,
+            fare: calculateFare(vehicle, search, liveDistanceKm, { nonAc, vanPackage }),
+          };
+        }
       ),
-    [search, liveDistanceKm, allowRoundTripVans]
+    [search, liveDistanceKm, allowRoundTripVans, nonAcByVehicleId, vanPackageByVehicleId]
   );
 
   const visibleCategoryCards = useMemo(
@@ -856,14 +936,33 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                 </div>
               ) : (
                 <div className="grid grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-5 items-start">
-                  {enrichedFleet.map(({ vehicle, fare }, index) => (
+                  {enrichedFleet.map(({ vehicle, fare, nonAc, vanPackage }, index) => (
                     <VehicleTiltCard
                       key={vehicle.id}
                       vehicle={vehicle}
                       fare={fare}
                       search={search}
                       index={index}
-                      onSelect={() => onSelectVehicle(vehicle, fare)}
+                      nonAc={nonAc}
+                      onToggleNonAc={(val) =>
+                        setNonAcByVehicleId((prev) => ({ ...prev, [vehicle.id]: val }))
+                      }
+                      vanPackage={vanPackage}
+                      onSelectVanPackage={(pkg) =>
+                        setVanPackageByVehicleId((prev) => ({ ...prev, [vehicle.id]: pkg }))
+                      }
+                      onSelect={() => {
+                        const effectiveVehicle = vehicle.nonAcDiscountPerKm
+                          ? {
+                              ...vehicle,
+                              ac: !nonAc,
+                              name: nonAc
+                                ? `${vehicle.name} (Non-A/C)`
+                                : `${vehicle.name} (A/C)`,
+                            }
+                          : vehicle;
+                        onSelectVehicle(effectiveVehicle, fare);
+                      }}
                     />
                   ))}
                 </div>

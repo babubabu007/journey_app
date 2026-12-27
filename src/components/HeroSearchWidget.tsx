@@ -74,9 +74,11 @@ const PICKUP_TIMES = [
 ];
 
 const HOURLY_OPTIONS: { value: HourlyPackage; label: string; sub: string }[] = [
-  { value: '4hr_40km', label: '4 Hrs', sub: '40 Kms included' },
-  { value: '8hr_80km', label: '8 Hrs', sub: '80 Kms included' },
-  { value: '12hr_120km', label: '12 Hrs', sub: '120 Kms included' },
+  { value: '4hr_40km', label: '4 Hrs', sub: '40 Kms (Cars)' },
+  { value: '8hr_80km', label: '8 Hrs', sub: '80 Kms (Cars)' },
+  { value: '12hr_120km', label: '12 Hrs', sub: '120 Kms (Cars)' },
+  { value: '5hr_50km', label: '5 Hrs', sub: '50 Kms (Tempo / Urbania)' },
+  { value: '10hr_100km', label: '10 Hrs', sub: '100 Kms (Tempo / Urbania)' },
 ];
 
 function formatMmtDate(isoDate: string): { dayNum: string; monthYear: string; weekday: string } {

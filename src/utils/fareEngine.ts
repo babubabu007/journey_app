@@ -243,7 +243,8 @@ export function calculateTripDays(pickupDate: string, returnDate: string, tripTy
 export function calculateFare(
   vehicle: VehicleOption,
   search: SearchQuery,
-  liveDistanceKm?: number
+  liveDistanceKm?: number,
+  options?: { nonAc?: boolean; vanPackage?: '5hr_50km' | '10hr_100km' }
 ): FareBreakdown {
   const oneWayDistance =
     liveDistanceKm ?? estimateDistanceKm(search.pickup, search.drop, search.tripType);
@@ -252,10 +253,43 @@ export function calculateFare(
   const interstatePermitFee = interstateStates.length * 499;
 
   if (search.tripType === 'hourly') {
-    const pkgFare = vehicle.hourlyRates[search.hourlyPackage];
-    const pkgKm = search.hourlyPackage === '4hr_40km' ? 40 : search.hourlyPackage === '8hr_80km' ? 80 : 120;
-    const gstAmount = 0;
-    const totalFare = pkgFare;
+    const isVan = vehicle.category === 'Force Urbania / Tempo Traveller';
+    if (isVan) {
+      const vanPkg: '5hr_50km' | '10hr_100km' =
+        options?.vanPackage ??
+        (search.hourlyPackage === '5hr_50km' || search.hourlyPackage === '4hr_40km'
+          ? '5hr_50km'
+          : '10hr_100km');
+      const pkgKm = vanPkg === '5hr_50km' ? 50 : 100;
+      const pkgHrs = vanPkg === '5hr_50km' ? 5 : 10;
+      const pkgFare = vehicle.hourlyRates[vanPkg] ?? 0;
+      return {
+        distanceKm: pkgKm,
+        billableKm: pkgKm,
+        days: 1,
+        baseFare: pkgFare,
+        driverBata: 0,
+        estimatedTollAndPermit: 0,
+        interstatePermitFee: 0,
+        interstateStates: [],
+        gstAmount: 0,
+        totalFare: pkgFare,
+        perKmRate: Math.round(pkgFare / pkgKm),
+        minKmApplied: false,
+        minKmRuleLabel: `${pkgHrs} Hrs / ${pkgKm} km`,
+        savingsVsSurge: 0,
+      };
+    }
+
+    const carPkg: '4hr_40km' | '8hr_80km' | '12hr_120km' =
+      search.hourlyPackage === '5hr_50km'
+        ? '4hr_40km'
+        : search.hourlyPackage === '10hr_100km'
+        ? '8hr_80km'
+        : (search.hourlyPackage as '4hr_40km' | '8hr_80km' | '12hr_120km');
+    const pkgFare = vehicle.hourlyRates[carPkg] ?? 0;
+    const pkgKm = carPkg === '4hr_40km' ? 40 : carPkg === '8hr_80km' ? 80 : 120;
+    const perKmRate = Number((pkgFare / pkgKm).toFixed(1));
     return {
       distanceKm: pkgKm,
       billableKm: pkgKm,
@@ -265,9 +299,9 @@ export function calculateFare(
       estimatedTollAndPermit: 0,
       interstatePermitFee: 0,
       interstateStates: [],
-      gstAmount,
-      totalFare,
-      perKmRate: Math.round(pkgFare / pkgKm),
+      gstAmount: 0,
+      totalFare: pkgFare,
+      perKmRate,
       minKmApplied: false,
       minKmRuleLabel: `${pkgKm} km package`,
       savingsVsSurge: 0,
@@ -308,7 +342,8 @@ export function calculateFare(
     const minKm = days * baseKmPerDay;
     const billableKm = Math.max(rawTotalKm, minKm);
     const minKmApplied = rawTotalKm < minKm;
-    const perKmRate = vehicle.ratePerKmRoundTrip;
+    const discount = options?.nonAc && vehicle.nonAcDiscountPerKm ? vehicle.nonAcDiscountPerKm : 0;
+    const perKmRate = Math.max(1, vehicle.ratePerKmRoundTrip - discount);
     const baseFare = billableKm * perKmRate;
     const driverBata = days * vehicle.driverBataPerDay;
     const estimatedTollAndPermit = Math.round(oneWayDistance * 1.4) * 2;
