@@ -436,11 +436,18 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
         return true;
       })
       .sort((a, b) => {
-        if (sortBy === 'price_asc') return a.fare.totalFare - b.fare.totalFare;
+        if (sortBy === 'price_asc') {
+          if (search.tripType === 'hourly') {
+            return a.fare.perKmRate - b.fare.perKmRate || a.vehicle.seats - b.vehicle.seats;
+          }
+          const baseA = calculateFare(a.vehicle, search, liveDistanceKm).totalFare;
+          const baseB = calculateFare(b.vehicle, search, liveDistanceKm).totalFare;
+          return baseA - baseB;
+        }
         if (sortBy === 'rating_desc') return b.vehicle.rating - a.vehicle.rating;
         return b.vehicle.seats - a.vehicle.seats;
       });
-  }, [allEnriched, selectedCategory, fuelFilter, vehicleSearch, sortBy]);
+  }, [allEnriched, selectedCategory, fuelFilter, vehicleSearch, sortBy, search, liveDistanceKm]);
 
   const activeFilterChips: Array<{ key: string; label: string; onClear: () => void }> = [];
   if (selectedCategory !== 'All') {
