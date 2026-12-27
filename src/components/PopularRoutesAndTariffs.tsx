@@ -174,14 +174,17 @@ export const PopularRoutesAndTariffs: React.FC<PopularRoutesAndTariffsProps> = (
       {/* COMPACT FOOTER */}
       <footer className="bg-[#0A0A0A] text-slate-300 py-7 pb-28 md:pb-8">
         <div className="max-w-5xl mx-auto px-3.5 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <img
-              src="/brand-logo.webp"
+              src="/app-icon.webp"
               alt="Journey Car Rentals"
-              className="h-9 sm:h-10 w-auto rounded-md object-contain shrink-0"
+              className="h-9 w-9 rounded-lg object-contain shrink-0"
             />
-            <div className="text-[11px] text-slate-400 font-medium">
-              TN • KL • KA • AP • PY
+            <div>
+              <div className="font-display font-bold text-xs text-white">JOURNEY CAR RENTALS</div>
+              <div className="text-[11px] text-slate-400">
+                TN • KL • KA • AP • PY
+              </div>
             </div>
           </div>
 
