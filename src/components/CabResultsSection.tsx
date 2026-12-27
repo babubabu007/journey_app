@@ -737,12 +737,12 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                       onOpenFleetCategory(card.category);
                     }
                   }}
-                  className="group rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5 shadow-xs border border-[#DFDCE8] bg-white text-[#212121] hover:border-[#DC2626] transition-colors cursor-pointer text-left"
+                  className="group rounded-xl sm:rounded-2xl p-2.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-5 shadow-xs border border-[#DFDCE8] bg-white text-[#212121] hover:border-[#DC2626] transition-colors cursor-pointer text-left"
                 >
                   {/* Top/Left Wrapper: Image + Details side-by-side on mobile & desktop */}
-                  <div className="flex items-center gap-3 sm:gap-5 flex-1 min-w-0">
+                  <div className="flex items-center gap-2.5 sm:gap-5 flex-1 min-w-0">
                     {/* Compact Rectangular Side-Profile Vehicle Image */}
-                    <div className="w-24 h-16 sm:w-44 sm:h-24 rounded-lg bg-[#F6F5FA] flex items-center justify-center p-1.5 shrink-0">
+                    <div className="w-20 h-14 sm:w-44 sm:h-24 rounded-lg bg-[#F6F5FA] flex items-center justify-center p-1 sm:p-1.5 shrink-0">
                       <img
                         src={card.imageUrl}
                         alt={card.title}
@@ -808,7 +808,7 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                   {/* Bottom (mobile) / Right (desktop): Starting Fare & Uniform-Width CTA */}
                   <div className="pt-2 border-t border-[#F1F0F5] sm:pt-0 sm:border-t-0 shrink-0 flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 sm:gap-1.5">
                     <div className="text-left sm:text-right">
-                      <div className="text-[16px] sm:text-[20px] font-extrabold text-[#212121] leading-tight">
+                      <div className="text-[15px] sm:text-[20px] font-extrabold text-[#212121] leading-tight">
                         {formatINR(startingFare)}
                       </div>
                       <div className="text-[10px] sm:text-[11px] font-normal text-[#6F6E73]">
@@ -816,7 +816,7 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                       </div>
                     </div>
 
-                    <span className="w-[168px] sm:w-[196px] h-9 sm:h-10 rounded-full font-semibold text-[10px] sm:text-xs uppercase tracking-wider text-center inline-flex items-center justify-center bg-[#212121] group-hover:bg-[#DC2626] text-white shadow-xs transition-colors whitespace-nowrap shrink-0">
+                    <span className="w-[138px] sm:w-[196px] h-8 sm:h-10 px-2 rounded-full font-semibold text-[9.5px] sm:text-xs uppercase tracking-wider text-center inline-flex items-center justify-center bg-[#212121] group-hover:bg-[#DC2626] text-white shadow-xs transition-colors whitespace-nowrap shrink-0">
                       {card.ctaLabel}
                     </span>
                   </div>
