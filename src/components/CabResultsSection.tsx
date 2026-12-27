@@ -185,11 +185,16 @@ const VehicleTiltCard: React.FC<VehicleTiltCardProps> = ({
               </span>
             </div>
 
-            {underCapacity && (
-              <div className="text-[10px] sm:text-[11px] font-semibold text-[#DC2626] bg-[#FEF2F2] border border-[#FECACA] rounded-full px-2 py-0.5 inline-flex items-center gap-1">
-                Max {vehicle.seats} guests
-              </div>
-            )}
+            {underCapacity && (() => {
+              const cabsNeeded = Math.ceil(search.passengers / vehicle.seats);
+              const timesLabel =
+                cabsNeeded === 2 ? 'twice' : cabsNeeded === 3 ? 'thrice' : `${cabsNeeded} times`;
+              return (
+                <div className="text-[10px] sm:text-[11px] font-semibold text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-2 py-1 inline-flex items-center gap-1">
+                  Max {vehicle.seats} seats • Book {cabsNeeded} cabs ({timesLabel}) for {search.passengers} guests ({formatINR(fare.totalFare * cabsNeeded)})
+                </div>
+              );
+            })()}
 
             {/* Fare Breakdown (Always visible by default, no GST) */}
             <div className="mt-1.5 p-2.5 sm:p-3 rounded-[14px] sm:rounded-[16px] bg-[#F6F5FA] border border-[#DFDCE8] grid grid-cols-3 gap-1.5 sm:gap-2 text-[10px] sm:text-[11px]">
@@ -669,6 +674,19 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                           Air Conditioner
                         </span>
                       </div>
+
+                      {sampleVehicles.length > 0 && (() => {
+                        const maxSeats = Math.max(...sampleVehicles.map((v) => v.vehicle.seats));
+                        if (search.passengers <= maxSeats) return null;
+                        const cabsNeeded = Math.ceil(search.passengers / maxSeats);
+                        const timesLabel =
+                          cabsNeeded === 2 ? 'twice' : cabsNeeded === 3 ? 'thrice' : `${cabsNeeded} times`;
+                        return (
+                          <div className="mt-1 inline-block text-[10px] sm:text-[11px] font-bold text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] rounded-md px-2 py-0.5">
+                            Suggestion: Book {cabsNeeded} cabs ({timesLabel}) for {search.passengers} guests • Est. {formatINR(startingFare * cabsNeeded)}
+                          </div>
+                        );
+                      })()}
                     </div>
                   </div>
 

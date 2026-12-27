@@ -55,10 +55,14 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const [flightOrTrainNo, setFlightOrTrainNo] = useState('');
   const [notes, setNotes] = useState('');
   const [isDetectingGps, setIsDetectingGps] = useState(false);
+  const [cabCountOverride, setCabCountOverride] = useState<number | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [confirmedTicket, setConfirmedTicket] = useState<ConfirmedBooking | null>(null);
 
   if (!isOpen || !vehicle || !fare) return null;
+
+  const recommendedCabs = Math.max(1, Math.ceil(search.passengers / vehicle.seats));
+  const cabCount = cabCountOverride ?? recommendedCabs;
 
   const getAddonAmount = (addon: BookingAddon) =>
     addon.perKm ? addon.price * fare.billableKm : addon.price;
@@ -66,8 +70,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const selectedAddons: BookingAddon[] = BOOKING_ADDONS.filter((a) =>
     selectedAddonIds.includes(a.id)
   );
-  const addonsTotal = selectedAddons.reduce((sum, a) => sum + getAddonAmount(a), 0);
-  const grandTotal = fare.totalFare + addonsTotal;
+  const addonsTotal = selectedAddons.reduce((sum, a) => sum + getAddonAmount(a), 0) * cabCount;
+  const grandTotal = fare.totalFare * cabCount + addonsTotal;
   const advanceAmount = Math.round(grandTotal * 0.2);
 
   const toggleAddon = (id: string) => {
@@ -171,7 +175,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       `Distance: ${fare.billableKm} km (${fare.minKmRuleLabel})`,
       `Pickup Date & Time: ${search.pickupDate} at ${search.pickupTime}`,
       search.tripType === 'roundtrip' ? `Return Date: ${search.returnDate}` : '',
-      `Vehicle: ${vehicle.name} (${vehicle.models})`,
+      `Vehicle: ${cabCount > 1 ? `${cabCount} × ` : ''}${vehicle.name} (${vehicle.models})`,
       `Guests: ${search.passengers}`,
       selectedAddons.length > 0
         ? `Add-ons: ${selectedAddons
@@ -199,6 +203,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   const handleResetAndClose = () => {
     setStep(1);
+    setCabCountOverride(null);
     setErrorMsg('');
     setConfirmedTicket(null);
     onClose();
@@ -253,12 +258,49 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   </div>
                 </div>
                 <div className="text-left sm:text-right shrink-0">
-                  <div className="text-xs text-[#555555]">Base Trip Fare</div>
+                  <div className="text-xs text-[#555555]">
+                    Base Trip Fare {cabCount > 1 ? `(${cabCount} Cabs)` : ''}
+                  </div>
                   <div className="font-display font-bold text-xl text-[#0B6623]">
-                    {formatINR(fare.totalFare)}
+                    {formatINR(fare.totalFare * cabCount)}
                   </div>
                 </div>
               </div>
+
+              {recommendedCabs > 1 && (
+                <div className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="text-xs text-[#991B1B]">
+                    <strong>Multi-Cab Suggestion:</strong> {search.passengers} guests exceed 1 {vehicle.name} ({vehicle.seats} seats). We recommend booking{' '}
+                    <strong>
+                      {recommendedCabs} cabs ({recommendedCabs === 2 ? 'twice' : recommendedCabs === 3 ? 'thrice' : `${recommendedCabs} times`})
+                    </strong>.
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setCabCountOverride(1)}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer ${
+                        cabCount === 1
+                          ? 'bg-[#0A0A0A] text-white border-[#0A0A0A]'
+                          : 'bg-white text-[#0A0A0A] border-[#E5E5E5]'
+                      }`}
+                    >
+                      1 Cab
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCabCountOverride(recommendedCabs)}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer ${
+                        cabCount === recommendedCabs
+                          ? 'bg-[#DC2626] text-white border-[#DC2626]'
+                          : 'bg-white text-[#DC2626] border-[#FECACA]'
+                      }`}
+                    >
+                      {recommendedCabs} Cabs
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <div>
                 <h4 className="font-display font-bold text-base text-[#0A0A0A]">
@@ -431,8 +473,12 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             <div className="space-y-4">
               <div className="bg-[#F5F6F5] rounded-xl p-4 border border-[#E2E8E2] space-y-2 text-sm">
                 <div className="flex justify-between text-[#555555]">
-                  <span>Trip Fare ({vehicle.name})</span>
-                  <span className="font-semibold text-[#222222]">{formatINR(fare.totalFare)}</span>
+                  <span>
+                    Trip Fare ({cabCount > 1 ? `${cabCount} × ` : ''}{vehicle.name})
+                  </span>
+                  <span className="font-semibold text-[#222222]">
+                    {formatINR(fare.totalFare * cabCount)}
+                  </span>
                 </div>
                 {selectedAddons.map((a) => (
                   <div key={a.id} className="flex justify-between text-[#555555]">
