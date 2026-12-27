@@ -17,7 +17,7 @@ export default async function handler(req: Request): Promise<Response> {
     if (lat && lon) {
       const url = `https://nominatim.openstreetmap.org/reverse?lat=${encodeURIComponent(
         lat
-      )}&lon=${encodeURIComponent(lon)}&format=json&addressdetails=1`;
+      )}&lon=${encodeURIComponent(lon)}&zoom=18&format=json&addressdetails=1`;
       const res = await fetch(url, { headers });
       const data = await res.text();
       return new Response(data, {

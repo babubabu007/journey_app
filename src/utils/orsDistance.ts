@@ -213,9 +213,17 @@ export async function reverseGeocodeCoordinates(
 
   try {
     const data = await fetchGeocodeJson<{
+      name?: string;
+      display_name?: string;
       address?: {
-        suburb?: string;
+        building?: string;
+        amenity?: string;
+        house_name?: string;
+        residential?: string;
+        road?: string;
         neighbourhood?: string;
+        quarter?: string;
+        suburb?: string;
         city_district?: string;
         city?: string;
         town?: string;
@@ -226,7 +234,7 @@ export async function reverseGeocodeCoordinates(
       `lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`,
       `https://nominatim.openstreetmap.org/reverse?lat=${encodeURIComponent(
         lat
-      )}&lon=${encodeURIComponent(lng)}&format=json&addressdetails=1`
+      )}&lon=${encodeURIComponent(lng)}&zoom=18&format=json&addressdetails=1`
     );
     if (!data) {
       return {
@@ -238,11 +246,44 @@ export async function reverseGeocodeCoordinates(
     }
 
     const addr = data.address;
-    const area = addr?.suburb || addr?.neighbourhood || addr?.city_district;
+    const isWard = (s?: string) => Boolean(s && /^ward\s*\d+/i.test(s.trim()));
+
+    const spot =
+      (data.name && !isWard(data.name) ? data.name : undefined) ||
+      addr?.building ||
+      addr?.house_name ||
+      addr?.amenity ||
+      addr?.residential ||
+      addr?.road;
+
+    const localityCandidates = [
+      addr?.neighbourhood,
+      addr?.quarter,
+      addr?.suburb,
+      addr?.city_district,
+    ].filter((v): v is string => Boolean(v) && !isWard(v));
+
+    const area = localityCandidates[0];
     const city = addr?.city || addr?.town || addr?.village;
     const state = addr?.state;
 
-    const parts = [area, city && city !== area ? city : undefined, state].filter(Boolean);
+    const rawParts = [
+      spot,
+      area && area !== spot ? area : undefined,
+      city && city !== spot && city !== area ? city : undefined,
+      state,
+    ].filter(Boolean) as string[];
+
+    // Fallback to non-ward display_name segments if rawParts is still empty
+    const parts =
+      rawParts.length > 0
+        ? rawParts
+        : (data.display_name ?? '')
+            .split(',')
+            .map((p) => p.trim())
+            .filter((p) => p && !isWard(p))
+            .slice(0, 3);
+
     const label = parts.length > 0 ? parts.join(', ') : fallbackLabel;
     registerPlaceCoordinates(label, coords);
 
