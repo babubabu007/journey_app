@@ -137,18 +137,28 @@ export function registerPlaceCoordinates(label: string, coords: [number, number]
 }
 
 export function getCachedCoordinates(place: string): [number, number] | null {
-  if (!place.trim()) return null;
-  const hub = findHub(place);
-  if (hub) return [hub.lng, hub.lat];
+  const trimmed = place.trim();
+  if (!trimmed) return null;
 
-  const coordMatch = place.match(/\((-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\)/);
+  // 1. Explicit GPS coordinates embedded in string (e.g. from Use Current GPS)
+  const coordMatch = trimmed.match(/\((-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\)/);
   if (coordMatch) {
     const lat = Number(coordMatch[1]);
     const lng = Number(coordMatch[2]);
     if (!isNaN(lat) && !isNaN(lng)) return [lng, lat];
   }
 
-  return geocodeCache.get(place.trim().toLowerCase()) ?? null;
+  // 2. Exact cached Nominatim / GPS reverse-geocoded coordinates
+  const cached = geocodeCache.get(trimmed.toLowerCase());
+  if (cached) return cached;
+
+  // 3. Exact hub name match only (avoid loose city substring overriding street addresses)
+  const exactHub = SOUTH_INDIA_HUBS.find(
+    (h) => h.name.toLowerCase() === trimmed.toLowerCase()
+  );
+  if (exactHub) return [exactHub.lng, exactHub.lat];
+
+  return null;
 }
 
 export function getGoogleMapsPinUrl(place: string): string {

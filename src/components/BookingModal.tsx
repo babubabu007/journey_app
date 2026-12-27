@@ -165,15 +165,11 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         ? `20% Advance (${formatINR(advanceAmount)})`
         : 'WhatsApp Desk Confirmation';
 
-    const fromMapUrl = getGoogleMapsPinUrl(booking.passenger.pickupAddress || search.pickup);
+    const fromMapUrl = getGoogleMapsPinUrl(search.pickup);
     const toMapUrl = search.tripType !== 'hourly' ? getGoogleMapsPinUrl(search.drop) : '';
     const routeMapUrl =
       search.tripType !== 'hourly'
-        ? getExactRouteMapsUrl(
-            booking.passenger.pickupAddress || search.pickup,
-            search.drop,
-            search.stops
-          )
+        ? getExactRouteMapsUrl(search.pickup, search.drop, search.stops)
         : '';
 
     const lines = [
@@ -674,7 +670,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <a
                   href={`https://wa.me/919566667165?text=${encodeURIComponent(
-                    `Hi Journey Car Rentals, my Booking ID is ${confirmedTicket.bookingId}.\nFrom: ${confirmedTicket.search.pickup}\nFrom Map: ${getGoogleMapsPinUrl(confirmedTicket.passenger.pickupAddress || confirmedTicket.search.pickup)}${confirmedTicket.search.tripType !== 'hourly' ? `\nTo: ${confirmedTicket.search.drop}\nTo Map: ${getGoogleMapsPinUrl(confirmedTicket.search.drop)}\nRoute Map: ${getExactRouteMapsUrl(confirmedTicket.passenger.pickupAddress || confirmedTicket.search.pickup, confirmedTicket.search.drop, confirmedTicket.search.stops)}` : ''}\nDate: ${confirmedTicket.search.pickupDate} at ${confirmedTicket.search.pickupTime}\nVehicle: ${confirmedTicket.vehicle.name}\nTotal Fare: ${formatINR(confirmedTicket.totalPayable)}`
+                    `Hi Journey Car Rentals, my Booking ID is ${confirmedTicket.bookingId}.\nFrom: ${confirmedTicket.search.pickup}\nFrom Map: ${getGoogleMapsPinUrl(confirmedTicket.search.pickup)}\nPickup Address: ${confirmedTicket.passenger.pickupAddress}\nPickup GPS/Map: ${getGoogleMapsPinUrl(confirmedTicket.passenger.pickupAddress)}${confirmedTicket.search.tripType !== 'hourly' ? `\nTo: ${confirmedTicket.search.drop}\nTo Map: ${getGoogleMapsPinUrl(confirmedTicket.search.drop)}\nRoute Map: ${getExactRouteMapsUrl(confirmedTicket.search.pickup, confirmedTicket.search.drop, confirmedTicket.search.stops)}` : ''}\nDate: ${confirmedTicket.search.pickupDate} at ${confirmedTicket.search.pickupTime}\nVehicle: ${confirmedTicket.vehicle.name}\nTotal Fare: ${formatINR(confirmedTicket.totalPayable)}`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
