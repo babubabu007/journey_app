@@ -23,7 +23,36 @@ export const SOUTH_INDIA_HUBS: HubLocation[] = [
   { id: 'salem', name: 'Salem Junction, TN', city: 'Salem', state: 'Tamil Nadu', type: 'city', lat: 11.6643, lng: 78.1460, isMetro: false },
   { id: 'alleppey', name: 'Alleppey Backwaters, Kerala', city: 'Alappuzha', state: 'Kerala', type: 'city', lat: 9.4981, lng: 76.3388, isMetro: false },
   { id: 'hyd-apt', name: 'Hyderabad Rajiv Gandhi Airport (HYD)', city: 'Hyderabad', state: 'Telangana', type: 'airport', code: 'HYD', lat: 17.2403, lng: 78.4294, isMetro: true },
+  // Additional TN, KL, KA, AP, PY Airports
+  { id: 'ixm-apt', name: 'Madurai International Airport (IXM), TN', city: 'Madurai', state: 'Tamil Nadu', type: 'airport', code: 'IXM', lat: 9.8345, lng: 78.0934, isMetro: false },
+  { id: 'tcr-apt', name: 'Tuticorin Airport (TCR), TN', city: 'Thoothukudi', state: 'Tamil Nadu', type: 'airport', code: 'TCR', lat: 8.7242, lng: 78.0258, isMetro: false },
+  { id: 'sxv-apt', name: 'Salem Airport (SXV), TN', city: 'Salem', state: 'Tamil Nadu', type: 'airport', code: 'SXV', lat: 11.7833, lng: 78.0656, isMetro: false },
+  { id: 'trv-apt', name: 'Thiruvananthapuram International Airport (TRV), KL', city: 'Thiruvananthapuram', state: 'Kerala', type: 'airport', code: 'TRV', lat: 8.4821, lng: 76.9201, isMetro: false },
+  { id: 'ccj-apt', name: 'Calicut International Airport (CCJ), KL', city: 'Kozhikode', state: 'Kerala', type: 'airport', code: 'CCJ', lat: 11.1368, lng: 75.9553, isMetro: false },
+  { id: 'cnn-apt', name: 'Kannur International Airport (CNN), KL', city: 'Kannur', state: 'Kerala', type: 'airport', code: 'CNN', lat: 11.9186, lng: 75.5472, isMetro: false },
+  { id: 'ixe-apt', name: 'Mangaluru International Airport (IXE), KA', city: 'Mangaluru', state: 'Karnataka', type: 'airport', code: 'IXE', lat: 12.9613, lng: 74.8901, isMetro: false },
+  { id: 'myq-apt', name: 'Mysuru Airport (MYQ), KA', city: 'Mysuru', state: 'Karnataka', type: 'airport', code: 'MYQ', lat: 12.2300, lng: 76.6497, isMetro: false },
+  { id: 'hbx-apt', name: 'Hubballi Airport (HBX), KA', city: 'Hubballi', state: 'Karnataka', type: 'airport', code: 'HBX', lat: 15.3617, lng: 75.0849, isMetro: false },
+  { id: 'ixg-apt', name: 'Belagavi Airport (IXG), KA', city: 'Belagavi', state: 'Karnataka', type: 'airport', code: 'IXG', lat: 15.8593, lng: 74.6183, isMetro: false },
+  { id: 'vtz-apt', name: 'Visakhapatnam International Airport (VTZ), AP', city: 'Visakhapatnam', state: 'Andhra Pradesh', type: 'airport', code: 'VTZ', lat: 17.7212, lng: 83.2245, isMetro: false },
+  { id: 'vga-apt', name: 'Vijayawada Airport (VGA), AP', city: 'Vijayawada', state: 'Andhra Pradesh', type: 'airport', code: 'VGA', lat: 16.5304, lng: 80.7968, isMetro: false },
+  { id: 'tir-apt', name: 'Tirupati Airport (TIR), AP', city: 'Tirupati', state: 'Andhra Pradesh', type: 'airport', code: 'TIR', lat: 13.6325, lng: 79.5433, isMetro: false },
+  { id: 'rja-apt', name: 'Rajahmundry Airport (RJA), AP', city: 'Rajahmundry', state: 'Andhra Pradesh', type: 'airport', code: 'RJA', lat: 17.1104, lng: 81.8182, isMetro: false },
+  { id: 'cdp-apt', name: 'Kadapa Airport (CDP), AP', city: 'Kadapa', state: 'Andhra Pradesh', type: 'airport', code: 'CDP', lat: 14.5100, lng: 78.7728, isMetro: false },
+  { id: 'pny-apt', name: 'Puducherry Airport (PNY), PY', city: 'Puducherry', state: 'Puducherry', type: 'airport', code: 'PNY', lat: 11.9681, lng: 79.8100, isMetro: false },
 ];
+
+const AIRPORT_STATES = new Set<HubLocation['state']>([
+  'Tamil Nadu',
+  'Kerala',
+  'Karnataka',
+  'Andhra Pradesh',
+  'Puducherry',
+]);
+
+export const SOUTH_INDIA_AIRPORTS: HubLocation[] = SOUTH_INDIA_HUBS.filter(
+  (h) => h.type === 'airport' && AIRPORT_STATES.has(h.state)
+);
 
 export const CATEGORY_CARDS: CategoryCardMeta[] = [
   {

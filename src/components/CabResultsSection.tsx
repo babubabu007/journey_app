@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { CATEGORY_CARDS, VEHICLE_FLEET } from '../data/fleetData';
 import type { FareBreakdown, SearchQuery, VehicleCategory, VehicleOption } from '../types/booking';
-import { calculateFare, formatINR } from '../utils/fareEngine';
+import { calculateFare, formatINR, isAirportToAirportTrip } from '../utils/fareEngine';
 
 interface CabResultsSectionProps {
   search: SearchQuery;
@@ -299,6 +299,8 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
       setMobileFiltersOpen(false);
     }
   }, [activeFleetCategory]);
+
+  const airportToAirportBlocked = isAirportToAirportTrip(search);
 
   const allowRoundTripVans =
     search.tripType === 'roundtrip' || search.tripType === 'hourly';
@@ -582,8 +584,18 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:gap-4">
-            {visibleCategoryCards.map((card) => {
+          {airportToAirportBlocked ? (
+            <div className="bg-white rounded-2xl border border-[#FECACA] p-6 sm:p-8 text-center">
+              <p className="text-sm sm:text-base font-bold text-[#991B1B]">
+                Airport-to-Airport transfers are not available
+              </p>
+              <p className="text-xs text-[#6F6E73] mt-1">
+                We do not provide direct airport-to-airport rides (e.g., Chennai Airport to Bengaluru Airport). Please select a city pickup or book under Outstation.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 sm:gap-4">
+              {visibleCategoryCards.map((card) => {
               const sampleVehicles = allEnriched.filter(
                 (item) => item.vehicle.category === card.category
               );
@@ -677,8 +689,9 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                   </div>
                 </div>
               );
-            })}
-          </div>
+              })}
+            </div>
+          )}
         </div>
       ) : (
         /* ── VIEW 2: Separate /fleet Page (Sidebar + Compact 2/3-Col Vehicle Cards) ── */
@@ -798,7 +811,16 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
               )}
 
               {/* Compact 2-Column (mobile) / 3-Column (desktop) Vehicle Cards Grid */}
-              {enrichedFleet.length === 0 ? (
+              {airportToAirportBlocked ? (
+                <div className="bg-white rounded-[20px] sm:rounded-[24px] border border-[#FECACA] shadow-sm p-6 sm:p-8 text-center">
+                  <p className="text-sm sm:text-base font-bold text-[#991B1B]">
+                    Airport-to-Airport transfers are not available
+                  </p>
+                  <p className="text-xs text-[#6F6E73] mt-1">
+                    We do not provide direct airport-to-airport rides (e.g., Chennai Airport to Bengaluru Airport). Please select a city pickup or book under Outstation.
+                  </p>
+                </div>
+              ) : enrichedFleet.length === 0 ? (
                 <div className="bg-white rounded-[20px] sm:rounded-[24px] border border-[#DFDCE8] shadow-sm p-6 sm:p-8 text-center">
                   <p className="text-sm sm:text-base font-bold text-[#212121]">
                     No vehicles match your selected filters.

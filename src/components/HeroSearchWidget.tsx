@@ -10,8 +10,14 @@ import {
   Plus,
   X,
 } from 'lucide-react';
+import { SOUTH_INDIA_AIRPORTS } from '../data/fleetData';
 import type { HourlyPackage, RouteDistanceResult, SearchQuery, TripType } from '../types/booking';
-import { detectInterstateStates, getGoogleMapsUrl, isSameCityTrip } from '../utils/fareEngine';
+import {
+  detectInterstateStates,
+  getGoogleMapsUrl,
+  isAirportToAirportTrip,
+  isSameCityTrip,
+} from '../utils/fareEngine';
 import {
   formatDuration,
   registerPlaceCoordinates,
@@ -112,6 +118,24 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
   useEffect(() => {
     const isStop = activePopover?.startsWith('stop-');
     if (activePopover !== 'pickup' && activePopover !== 'drop' && !isStop) return;
+
+    // For Airport Transfers TO field: only show TN, KL, KA, AP, PY airports
+    if (activePopover === 'drop' && search.tripType === 'airport') {
+      const q = search.drop.trim().toLowerCase();
+      const airportMatches = SOUTH_INDIA_AIRPORTS.filter((a) =>
+        `${a.name} ${a.city} ${a.state} ${a.code ?? ''}`.toLowerCase().includes(q)
+      ).map((a) => ({
+        id: a.id,
+        label: a.name,
+        subLabel: `${a.state} • Airport`,
+        coordinates: [a.lng, a.lat] as [number, number],
+        isMetro: a.isMetro,
+      }));
+      setSuggestions(airportMatches);
+      setIsSearchingPlaces(false);
+      return;
+    }
+
     const stopIdx = isStop ? Number(activePopover?.split('-')[1]) : -1;
     const query =
       activePopover === 'pickup'
@@ -144,6 +168,7 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
 
   const mapsUrl = getGoogleMapsUrl(search.pickup, search.drop);
   const sameCityDetected = isSameCityTrip(search.pickup, search.drop, routeDistance.distanceKm);
+  const airportToAirportBlocked = isAirportToAirportTrip(search);
   const interstateStates = detectInterstateStates(search);
   const pickupFmt = formatMmtDate(search.pickupDate);
   const returnFmt = formatMmtDate(search.returnDate);
@@ -157,7 +182,9 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
 
   const dropCity = search.drop ? search.drop.split(',')[0] : '';
   const dropSub = !search.drop
-    ? 'Select drop city'
+    ? search.tripType === 'airport'
+      ? 'Airports in TN, KL, KA, AP, PY'
+      : 'Select drop city'
     : search.drop.includes(',')
     ? search.drop.split(',').slice(1).join(',').trim()
     : 'India';
@@ -309,6 +336,12 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
           {sameCityDetected && (
             <div className="mb-2.5 px-3 py-1.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[11px] sm:text-[12px] font-bold text-[#991B1B]">
               Within-city route detected ({search.pickup.split(',')[0]}). Only Local Hourly Rentals apply for within-city rides.
+            </div>
+          )}
+
+          {airportToAirportBlocked && (
+            <div className="mb-2.5 px-3 py-1.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[11px] sm:text-[12px] font-bold text-[#991B1B]">
+              Airport-to-Airport transfers (e.g., Chennai Airport to Bengaluru Airport) are not provided. Please select a city/hub as Pickup or switch to Outstation.
             </div>
           )}
 

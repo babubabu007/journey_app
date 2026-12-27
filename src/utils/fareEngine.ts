@@ -97,6 +97,24 @@ function extractCityToken(label: string): string | null {
   return null;
 }
 
+export function isAirportLocation(label: string): boolean {
+  if (!label.trim()) return false;
+  const hub = findHub(label);
+  if (hub) return hub.type === 'airport';
+  const lower = label.toLowerCase();
+  return (
+    lower.includes('airport') ||
+    /\((maa|cjb|blr|cok|ixm|trz|tir|trv|ccj|cnn|vtz|vga|ixe|myq|hbx|ixg|rja|cdp|tcr|sxv|pny|hyd)\)/.test(
+      lower
+    )
+  );
+}
+
+export function isAirportToAirportTrip(search: SearchQuery): boolean {
+  if (search.tripType !== 'airport') return false;
+  return isAirportLocation(search.pickup) && isAirportLocation(search.drop);
+}
+
 export function isSameCityTrip(pickup: string, drop: string, distanceKm?: number): boolean {
   if (!pickup.trim() || !drop.trim()) return false;
   const c1 = extractCityToken(pickup);
