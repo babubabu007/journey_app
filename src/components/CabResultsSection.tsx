@@ -649,62 +649,65 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                       onOpenFleetCategory(card.category);
                     }
                   }}
-                  className="group rounded-xl sm:rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-3 sm:gap-5 shadow-xs border border-[#DFDCE8] bg-white text-[#212121] hover:border-[#DC2626] transition-colors cursor-pointer text-left"
+                  className="group rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5 shadow-xs border border-[#DFDCE8] bg-white text-[#212121] hover:border-[#DC2626] transition-colors cursor-pointer text-left"
                 >
-                  {/* Left: Compact Rectangular Side-Profile Vehicle Image */}
-                  <div className="w-24 h-16 sm:w-44 sm:h-24 rounded-lg bg-[#F6F5FA] flex items-center justify-center p-1.5 shrink-0">
-                    <img
-                      src={card.imageUrl}
-                      alt={card.title}
-                      width={176}
-                      height={96}
-                      decoding="async"
-                      className={`max-h-full max-w-full w-auto h-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105 ${
-                        card.category === 'Force Urbania / Tempo Traveller'
-                          ? 'brightness-[1.06] contrast-[1.06]'
-                          : ''
-                      }`}
-                    />
-                  </div>
+                  {/* Top/Left Wrapper: Image + Details side-by-side on mobile & desktop */}
+                  <div className="flex items-center gap-3 sm:gap-5 flex-1 min-w-0">
+                    {/* Compact Rectangular Side-Profile Vehicle Image */}
+                    <div className="w-24 h-16 sm:w-44 sm:h-24 rounded-lg bg-[#F6F5FA] flex items-center justify-center p-1.5 shrink-0">
+                      <img
+                        src={card.imageUrl}
+                        alt={card.title}
+                        width={176}
+                        height={96}
+                        decoding="async"
+                        className={`max-h-full max-w-full w-auto h-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105 ${
+                          card.category === 'Force Urbania / Tempo Traveller'
+                            ? 'brightness-[1.06] contrast-[1.06]'
+                            : ''
+                        }`}
+                      />
+                    </div>
 
-                  {/* Middle: Category Title, Rating, Badge & Specs */}
-                  <div className="flex-1 min-w-0 space-y-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <div className="flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-[#DC2626]">
-                        <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-[#DC2626] text-[#DC2626]" />
-                        <span className="text-[#212121] font-medium">{card.rating}</span>
+                    {/* Middle: Category Title, Rating, Badge & Specs */}
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <div className="flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-[#DC2626]">
+                          <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-[#DC2626] text-[#DC2626]" />
+                          <span className="text-[#212121] font-medium">{card.rating}</span>
+                        </div>
+                        {card.badge ? (
+                          <span className="bg-[#DC2626] text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
+                            {card.badge}
+                          </span>
+                        ) : (
+                          <span className="text-[10px] sm:text-[11px] font-medium text-[#6F6E73]">
+                            {sampleVehicles.length} Models
+                          </span>
+                        )}
                       </div>
-                      {card.badge ? (
-                        <span className="bg-[#DC2626] text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
-                          {card.badge}
-                        </span>
-                      ) : (
-                        <span className="text-[10px] sm:text-[11px] font-medium text-[#6F6E73]">
-                          {sampleVehicles.length} Models
-                        </span>
-                      )}
-                    </div>
 
-                    <h3 className="text-[14px] sm:text-[18px] font-bold leading-tight text-[#212121] truncate">
-                      {card.title}
-                    </h3>
+                      <h3 className="text-[14px] sm:text-[18px] font-bold leading-tight text-[#212121] truncate">
+                        {card.title}
+                      </h3>
 
-                    <div className="flex items-center gap-3 text-[11px] sm:text-xs text-[#6F6E73]">
-                      <span className="inline-flex items-center gap-1">
-                        <Users className="w-3 h-3 text-[#212121] shrink-0" />
-                        {card.seatsLabel}
-                      </span>
-                      <span className="hidden sm:inline-flex items-center gap-1">
-                        <Snowflake className="w-3 h-3 text-[#212121] shrink-0" />
-                        Air Conditioner
-                      </span>
+                      <div className="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs text-[#6F6E73] flex-wrap">
+                        <span className="inline-flex items-center gap-1">
+                          <Users className="w-3 h-3 text-[#212121] shrink-0" />
+                          {card.seatsLabel}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Snowflake className="w-3 h-3 text-[#212121] shrink-0" />
+                          Air Conditioner
+                        </span>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Right: Starting Fare & CTA */}
-                  <div className="text-right shrink-0 flex flex-col items-end gap-1.5">
-                    <div>
-                      <div className="text-[14px] sm:text-[20px] font-extrabold text-[#212121] leading-tight">
+                  {/* Bottom (mobile) / Right (desktop): Starting Fare & Uniform-Width CTA */}
+                  <div className="pt-2 border-t border-[#F1F0F5] sm:pt-0 sm:border-t-0 shrink-0 flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 sm:gap-1.5">
+                    <div className="text-left sm:text-right">
+                      <div className="text-[16px] sm:text-[20px] font-extrabold text-[#212121] leading-tight">
                         {formatINR(startingFare)}
                       </div>
                       <div className="text-[10px] sm:text-[11px] font-normal text-[#6F6E73]">
@@ -712,7 +715,7 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                       </div>
                     </div>
 
-                    <span className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-full font-semibold text-[10px] sm:text-xs uppercase tracking-wider text-center inline-flex items-center justify-center bg-[#212121] group-hover:bg-[#DC2626] text-white shadow-xs transition-colors whitespace-nowrap">
+                    <span className="w-[168px] sm:w-[196px] h-9 sm:h-10 rounded-full font-semibold text-[10px] sm:text-xs uppercase tracking-wider text-center inline-flex items-center justify-center bg-[#212121] group-hover:bg-[#DC2626] text-white shadow-xs transition-colors whitespace-nowrap shrink-0">
                       {card.ctaLabel}
                     </span>
                   </div>
