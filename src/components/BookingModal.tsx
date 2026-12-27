@@ -47,6 +47,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 }) => {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([]);
+  const [preferredLanguage, setPreferredLanguage] = useState<string>('Tamil');
   const [paymentMode, setPaymentMode] = useState<'reserve_zero' | 'advance_20' | 'whatsapp'>('reserve_zero');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -179,7 +180,11 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       `Guests: ${search.passengers}`,
       selectedAddons.length > 0
         ? `Add-ons: ${selectedAddons
-            .map((a) => `${a.label} (${formatINR(getAddonAmount(a))})`)
+            .map((a) =>
+              a.id === 'addon-language'
+                ? `${a.label} [${preferredLanguage}] (${formatINR(getAddonAmount(a))})`
+                : `${a.label} (${formatINR(getAddonAmount(a))})`
+            )
             .join(', ')}`
         : '',
       `---`,
@@ -311,35 +316,66 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   {BOOKING_ADDONS.map((addon) => {
                     const checked = selectedAddonIds.includes(addon.id);
                     return (
-                      <label
+                      <div
                         key={addon.id}
-                        className={`flex items-start justify-between gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${
+                        className={`rounded-xl border transition-all ${
                           checked
                             ? 'bg-[#FEF2F2] border-[#DC2626]'
                             : 'bg-white border-[#E5E5E5] hover:border-[#DC2626]/50'
                         }`}
                       >
-                        <div className="flex items-start gap-3">
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => toggleAddon(addon.id)}
-                            className="mt-1 w-4 h-4 accent-[#DC2626] rounded cursor-pointer"
-                          />
-                          <div>
-                            <div className="text-sm font-semibold text-[#0A0A0A]">{addon.label}</div>
-                            <div className="text-xs text-[#525252] mt-0.5">{addon.description}</div>
-                            {addon.badge && (
-                              <span className="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
-                                {addon.badge}
-                              </span>
-                            )}
+                        <label className="flex items-start justify-between gap-3 p-3.5 cursor-pointer">
+                          <div className="flex items-start gap-3">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleAddon(addon.id)}
+                              className="mt-1 w-4 h-4 accent-[#DC2626] rounded cursor-pointer"
+                            />
+                            <div>
+                              <div className="text-sm font-semibold text-[#0A0A0A]">{addon.label}</div>
+                              <div className="text-xs text-[#525252] mt-0.5">{addon.description}</div>
+                              {addon.badge && (
+                                <span className="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+                                  {addon.badge}
+                                </span>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                        <span className="text-sm font-bold text-[#0A0A0A] shrink-0">
-                          {addon.perKm ? `+₹${addon.price}/km` : `+${formatINR(addon.price)}`}
-                        </span>
-                      </label>
+                          <span className="text-sm font-bold text-[#0A0A0A] shrink-0">
+                            {addon.perKm ? `+₹${addon.price}/km` : `+${formatINR(addon.price)}`}
+                          </span>
+                        </label>
+
+                        {addon.id === 'addon-language' && checked && (
+                          <div className="px-3.5 pb-3.5 pt-2 border-t border-[#FECACA]">
+                            <div className="text-[11px] font-bold uppercase tracking-wider text-[#991B1B] mb-2">
+                              Select Preferred Language
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {['Tamil', 'English', 'Hindi', 'Malayalam', 'Kannada', 'Telugu'].map(
+                                (lang) => {
+                                  const activeLang = preferredLanguage === lang;
+                                  return (
+                                    <button
+                                      key={lang}
+                                      type="button"
+                                      onClick={() => setPreferredLanguage(lang)}
+                                      className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+                                        activeLang
+                                          ? 'bg-[#DC2626] text-white border-[#DC2626]'
+                                          : 'bg-white text-[#0A0A0A] border-[#E5E5E5] hover:border-[#DC2626]'
+                                      }`}
+                                    >
+                                      {lang}
+                                    </button>
+                                  );
+                                }
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     );
                   })}
                 </div>

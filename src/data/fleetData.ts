@@ -672,7 +672,7 @@ export const BOOKING_ADDONS: BookingAddon[] = [
   {
     id: 'addon-language',
     label: 'Chauffeurs who know your language',
-    description: 'Driver fluent in your preferred language (Tamil, English, Hindi, Malayalam, Kannada)',
+    description: 'Driver fluent in your preferred language (Tamil, English, Hindi, Malayalam, Kannada, Telugu)',
     price: 99,
   },
   {
