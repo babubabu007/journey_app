@@ -682,7 +682,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'What is the minimum kilometer rule for Outstation One-Way vs Round-Trip?',
-    a: 'Outstation One-Way trips carry a minimum billing of 130 km, and Round-Trip bookings apply a 130 km per calendar day minimum.',
+    a: 'Outstation One-Way trips carry a minimum billing of 130 km. Round-Trip bookings apply 250 km per calendar day (500 km for 2 days, etc.), and 300 km per day for Force Urbania / Tempo Traveller.',
   },
   {
     q: 'Can I reserve a cab without paying 100% upfront?',

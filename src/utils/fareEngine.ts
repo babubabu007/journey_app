@@ -282,7 +282,9 @@ export function calculateFare(
 
   if (search.tripType === 'roundtrip') {
     const rawTotalKm = oneWayDistance * 2;
-    const minKm = days * 130;
+    const baseKmPerDay =
+      vehicle.category === 'Force Urbania / Tempo Traveller' ? 300 : 250;
+    const minKm = days * baseKmPerDay;
     const billableKm = Math.max(rawTotalKm, minKm);
     const minKmApplied = rawTotalKm < minKm;
     const perKmRate = vehicle.ratePerKmRoundTrip;
