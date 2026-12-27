@@ -682,7 +682,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'What is the minimum kilometer rule for Outstation One-Way vs Round-Trip?',
-    a: 'Outstation One-Way trips carry a minimum billing of 130 km, while Round-Trip bookings apply a 250 km per calendar day minimum—industry standard for dedicated chauffeur-driven intercity cabs.',
+    a: 'Outstation One-Way trips carry a minimum billing of 130 km, and Round-Trip bookings apply a 130 km per calendar day minimum.',
   },
   {
     q: 'Can I reserve a cab without paying 100% upfront?',

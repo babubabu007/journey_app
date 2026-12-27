@@ -203,7 +203,7 @@ export function estimateDistanceKm(pickup: string, drop: string, tripType: Searc
     return Math.max(25, Math.round(straight * 1.28));
   }
 
-  return tripType === 'airport' ? 35 : 140;
+  return tripType === 'airport' ? 35 : 130;
 }
 
 export function getGoogleMapsUrl(pickup: string, drop: string): string {
@@ -282,7 +282,7 @@ export function calculateFare(
 
   if (search.tripType === 'roundtrip') {
     const rawTotalKm = oneWayDistance * 2;
-    const minKm = days * 250;
+    const minKm = days * 130;
     const billableKm = Math.max(rawTotalKm, minKm);
     const minKmApplied = rawTotalKm < minKm;
     const perKmRate = vehicle.ratePerKmRoundTrip;
