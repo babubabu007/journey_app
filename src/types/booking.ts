@@ -43,7 +43,7 @@ export interface VehicleOption {
   seatLabel?: string;
   bags: number;
   ac: boolean;
-  fuel: 'Petrol' | 'CNG' | 'Petrol / CNG' | 'Diesel' | 'Petrol / Hybrid' | 'Hybrid' | 'Electric / Hybrid';
+  fuel: 'Petrol' | 'CNG' | 'Petrol / CNG' | 'Diesel';
   transmission: 'Manual' | 'Automatic';
   ratePerKmOneWay: number;
   ratePerKmRoundTrip: number;

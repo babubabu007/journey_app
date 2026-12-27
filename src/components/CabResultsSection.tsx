@@ -4,7 +4,6 @@ import {
   Bus,
   Calendar,
   Car,
-  Cog,
   Filter,
   Fuel,
   MapPin,
@@ -30,8 +29,7 @@ interface CabResultsSectionProps {
   onSelectVehicle: (vehicle: VehicleOption, fare: FareBreakdown) => void;
 }
 
-type TransmissionFilter = 'All' | 'Manual' | 'Automatic';
-type FuelFilter = 'All' | 'Petrol' | 'Diesel' | 'Hybrid' | 'CNG';
+type FuelFilter = 'All' | 'Petrol' | 'Diesel' | 'CNG';
 
 function formatShortDate(isoDate: string): string {
   if (!isoDate) return '—';
@@ -181,10 +179,6 @@ const VehicleTiltCard: React.FC<VehicleTiltCardProps> = ({
                 <Fuel className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#DC2626] shrink-0" />
                 {vehicle.fuel}
               </span>
-              <span className="hidden sm:inline-flex items-center gap-1 bg-[#F6F5FA] border border-[#DFDCE8]/70 rounded-[20px] px-2 py-1 whitespace-nowrap">
-                <Cog className="w-3 h-3 text-[#212121] shrink-0" />
-                {vehicle.transmission}
-              </span>
               <span className="inline-flex items-center gap-0.5 sm:gap-1 bg-[#F6F5FA] border border-[#DFDCE8]/70 rounded-[14px] sm:rounded-[20px] px-1.5 py-0.5 sm:px-2 sm:py-1 whitespace-nowrap">
                 <Users className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#212121] shrink-0" />
                 {seatsDisplay}
@@ -291,7 +285,6 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<VehicleCategory>(
     activeFleetCategory ?? 'All'
   );
-  const [transmissionFilter, setTransmissionFilter] = useState<TransmissionFilter>('All');
   const [fuelFilter, setFuelFilter] = useState<FuelFilter>('All');
   const [vehicleSearch, setVehicleSearch] = useState('');
   const [sortBy, setSortBy] = useState<'price_asc' | 'rating_desc' | 'seats_desc'>('price_asc');
@@ -301,7 +294,6 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
   useEffect(() => {
     if (activeFleetCategory !== null) {
       setSelectedCategory(activeFleetCategory);
-      setTransmissionFilter('All');
       setFuelFilter('All');
       setVehicleSearch('');
       setMobileFiltersOpen(false);
@@ -347,7 +339,6 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
     return allEnriched
       .filter(({ vehicle }) => {
         if (selectedCategory !== 'All' && vehicle.category !== selectedCategory) return false;
-        if (transmissionFilter !== 'All' && vehicle.transmission !== transmissionFilter) return false;
         if (!matchesFuel(vehicle.fuel, fuelFilter)) return false;
         if (
           q &&
@@ -362,7 +353,7 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
         if (sortBy === 'rating_desc') return b.vehicle.rating - a.vehicle.rating;
         return b.vehicle.seats - a.vehicle.seats;
       });
-  }, [allEnriched, selectedCategory, transmissionFilter, fuelFilter, vehicleSearch, sortBy]);
+  }, [allEnriched, selectedCategory, fuelFilter, vehicleSearch, sortBy]);
 
   const activeFilterChips: Array<{ key: string; label: string; onClear: () => void }> = [];
   if (selectedCategory !== 'All') {
@@ -370,13 +361,6 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
       key: 'category',
       label: selectedCategory,
       onClear: () => setSelectedCategory('All'),
-    });
-  }
-  if (transmissionFilter !== 'All') {
-    activeFilterChips.push({
-      key: 'transmission',
-      label: transmissionFilter,
-      onClear: () => setTransmissionFilter('All'),
     });
   }
   if (fuelFilter !== 'All') {
@@ -396,7 +380,6 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
 
   const resetAllFilters = () => {
     setSelectedCategory('All');
-    setTransmissionFilter('All');
     setFuelFilter('All');
     setVehicleSearch('');
   };
@@ -537,41 +520,14 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
         })}
       </div>
 
-      {/* Transmission Toggle */}
-      <div className="space-y-2">
-        <div className="text-xs font-bold text-[#6F6E73] uppercase tracking-wider inline-flex items-center gap-1.5">
-          <Cog className="w-3.5 h-3.5" />
-          Transmission
-        </div>
-        <div className="grid grid-cols-3 gap-1.5 p-1 rounded-full bg-[#F6F5FA] border border-[#DFDCE8]">
-          {(['All', 'Manual', 'Automatic'] as TransmissionFilter[]).map((opt) => {
-            const active = transmissionFilter === opt;
-            return (
-              <button
-                key={opt}
-                type="button"
-                onClick={() => setTransmissionFilter(opt)}
-                className={`h-[28px] px-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  active
-                    ? 'bg-[#212121] text-white shadow-2xs'
-                    : 'bg-transparent text-[#6F6E73] hover:text-[#212121]'
-                }`}
-              >
-                {opt}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       {/* Fuel Type Toggle */}
       <div className="space-y-2">
         <div className="text-xs font-bold text-[#6F6E73] uppercase tracking-wider inline-flex items-center gap-1.5">
           <Fuel className="w-3.5 h-3.5" />
           Fuel Type
         </div>
-        <div className="grid grid-cols-3 gap-1.5 p-1 rounded-[20px] bg-[#F6F5FA] border border-[#DFDCE8]">
-          {(['All', 'Petrol', 'Diesel', 'Hybrid', 'CNG'] as FuelFilter[]).map((opt) => {
+        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-[20px] bg-[#F6F5FA] border border-[#DFDCE8]">
+          {(['All', 'Petrol', 'Diesel', 'CNG'] as FuelFilter[]).map((opt) => {
             const active = fuelFilter === opt;
             return (
               <button
