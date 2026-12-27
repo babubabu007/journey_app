@@ -21,6 +21,7 @@ import {
 import { CATEGORY_CARDS, VEHICLE_FLEET } from '../data/fleetData';
 import type { FareBreakdown, SearchQuery, VehicleCategory, VehicleOption } from '../types/booking';
 import { calculateFare, formatINR, isAirportToAirportTrip } from '../utils/fareEngine';
+import { getExactRouteMapsUrl, getGoogleMapsPinUrl } from '../utils/orsDistance';
 
 interface CabResultsSectionProps {
   search: SearchQuery;
@@ -101,12 +102,25 @@ const VehicleTiltCard: React.FC<VehicleTiltCardProps> = ({
   };
 
   const isVanCategory = vehicle.category === 'Force Urbania / Tempo Traveller';
+  const fromMapUrl = search.pickup ? getGoogleMapsPinUrl(search.pickup) : '';
+  const toMapUrl = search.drop && search.tripType !== 'hourly' ? getGoogleMapsPinUrl(search.drop) : '';
+  const routeMapUrl =
+    search.pickup && search.drop && search.tripType !== 'hourly'
+      ? getExactRouteMapsUrl(search.pickup, search.drop, search.stops)
+      : '';
   const whatsappText = encodeURIComponent(
-    `Hello Journey Car Rentals, I want to book ${vehicle.name} (${vehicle.models}) for ${
-      search.tripType === 'hourly'
-        ? `Local Hourly Rental in ${search.pickup}`
-        : `${search.pickup} → ${search.drop}`
-    } on ${search.pickupDate}. Estimated fare: ${formatINR(fare.totalFare)}.`
+    [
+      `Hello Journey Car Rentals, I want to book ${vehicle.name} (${vehicle.models}).`,
+      `From: ${search.pickup || 'Custom Pickup'}`,
+      fromMapUrl ? `From Map: ${fromMapUrl}` : '',
+      search.tripType !== 'hourly' ? `To: ${search.drop || 'Custom Drop'}` : '',
+      toMapUrl ? `To Map: ${toMapUrl}` : '',
+      routeMapUrl ? `Route Map: ${routeMapUrl}` : '',
+      `Date: ${search.pickupDate} at ${search.pickupTime}`,
+      `Estimated Fare: ${formatINR(fare.totalFare)}`,
+    ]
+      .filter(Boolean)
+      .join('\n')
   );
 
   const seatsDisplay = vehicle.seatLabel ?? String(vehicle.seats);
