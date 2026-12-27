@@ -24,7 +24,11 @@ import type {
   VehicleOption,
 } from '../types/booking';
 import { formatINR } from '../utils/fareEngine';
-import { reverseGeocodeCoordinates } from '../utils/orsDistance';
+import {
+  getExactRouteMapsUrl,
+  getGoogleMapsPinUrl,
+  reverseGeocodeCoordinates,
+} from '../utils/orsDistance';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -161,12 +165,26 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         ? `20% Advance (${formatINR(advanceAmount)})`
         : 'WhatsApp Desk Confirmation';
 
+    const fromMapUrl = getGoogleMapsPinUrl(booking.passenger.pickupAddress || search.pickup);
+    const toMapUrl = search.tripType !== 'hourly' ? getGoogleMapsPinUrl(search.drop) : '';
+    const routeMapUrl =
+      search.tripType !== 'hourly'
+        ? getExactRouteMapsUrl(
+            booking.passenger.pickupAddress || search.pickup,
+            search.drop,
+            search.stops
+          )
+        : '';
+
     const lines = [
       `*NEW CAB BOOKING — JOURNEY CAR RENTALS*`,
       `Booking ID: *${booking.bookingId}*`,
       `Trip Type: ${tripMode}`,
       `From: ${search.pickup}`,
+      `From Map: ${fromMapUrl}`,
       search.tripType !== 'hourly' ? `To: ${search.drop}` : `Package: ${search.hourlyPackage.replace('_', ' / ')}`,
+      toMapUrl ? `To Map: ${toMapUrl}` : '',
+      routeMapUrl ? `Route Map: ${routeMapUrl}` : '',
       search.tripType === 'roundtrip' && (search.stops ?? []).filter(Boolean).length > 0
         ? `Stops: ${(search.stops ?? []).filter(Boolean).join(' -> ')}`
         : '',
@@ -193,6 +211,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       `Mobile: ${booking.passenger.phone}`,
       booking.passenger.email ? `Email: ${booking.passenger.email}` : '',
       `Pickup Address: ${booking.passenger.pickupAddress}`,
+      `Pickup GPS/Map: ${getGoogleMapsPinUrl(booking.passenger.pickupAddress)}`,
       booking.passenger.flightOrTrainNo ? `Flight/Train: ${booking.passenger.flightOrTrainNo}` : '',
       booking.passenger.notes ? `Notes: ${booking.passenger.notes}` : '',
       `---`,
@@ -655,7 +674,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <a
                   href={`https://wa.me/919566667165?text=${encodeURIComponent(
-                    `Hi Journey Car Rentals, my Booking ID is ${confirmedTicket.bookingId}. Route: ${confirmedTicket.search.pickup} to ${confirmedTicket.search.drop} on ${confirmedTicket.search.pickupDate} at ${confirmedTicket.search.pickupTime}. Vehicle: ${confirmedTicket.vehicle.name}.`
+                    `Hi Journey Car Rentals, my Booking ID is ${confirmedTicket.bookingId}.\nFrom: ${confirmedTicket.search.pickup}\nFrom Map: ${getGoogleMapsPinUrl(confirmedTicket.passenger.pickupAddress || confirmedTicket.search.pickup)}${confirmedTicket.search.tripType !== 'hourly' ? `\nTo: ${confirmedTicket.search.drop}\nTo Map: ${getGoogleMapsPinUrl(confirmedTicket.search.drop)}\nRoute Map: ${getExactRouteMapsUrl(confirmedTicket.passenger.pickupAddress || confirmedTicket.search.pickup, confirmedTicket.search.drop, confirmedTicket.search.stops)}` : ''}\nDate: ${confirmedTicket.search.pickupDate} at ${confirmedTicket.search.pickupTime}\nVehicle: ${confirmedTicket.vehicle.name}\nTotal Fare: ${formatINR(confirmedTicket.totalPayable)}`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

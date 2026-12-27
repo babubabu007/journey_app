@@ -136,6 +136,50 @@ export function registerPlaceCoordinates(label: string, coords: [number, number]
   geocodeCache.set(label.trim().toLowerCase(), coords);
 }
 
+export function getCachedCoordinates(place: string): [number, number] | null {
+  if (!place.trim()) return null;
+  const hub = findHub(place);
+  if (hub) return [hub.lng, hub.lat];
+
+  const coordMatch = place.match(/\((-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\)/);
+  if (coordMatch) {
+    const lat = Number(coordMatch[1]);
+    const lng = Number(coordMatch[2]);
+    if (!isNaN(lat) && !isNaN(lng)) return [lng, lat];
+  }
+
+  return geocodeCache.get(place.trim().toLowerCase()) ?? null;
+}
+
+export function getGoogleMapsPinUrl(place: string): string {
+  const coords = getCachedCoordinates(place);
+  if (coords) {
+    return `https://maps.google.com/?q=${coords[1]},${coords[0]}`;
+  }
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+}
+
+export function getExactRouteMapsUrl(
+  pickup: string,
+  drop: string,
+  stops: string[] = []
+): string {
+  const formatPoint = (label: string) => {
+    const c = getCachedCoordinates(label);
+    return c ? `${c[1]},${c[0]}` : label;
+  };
+  const origin = formatPoint(pickup);
+  const destination = formatPoint(drop);
+  const activeStops = stops.map((s) => s.trim()).filter(Boolean).slice(0, 3);
+  const waypointsParam =
+    activeStops.length > 0
+      ? `&waypoints=${encodeURIComponent(activeStops.map(formatPoint).join('|'))}`
+      : '';
+  return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(
+    origin
+  )}&destination=${encodeURIComponent(destination)}${waypointsParam}&travelmode=driving`;
+}
+
 export function isPlaceInServiceArea(place: string): boolean {
   const trimmed = place.trim();
   if (!trimmed) return true;
