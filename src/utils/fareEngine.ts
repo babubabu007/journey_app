@@ -275,14 +275,17 @@ export function calculateFare(
   }
 
   if (search.tripType === 'airport') {
-    const extraKm = Math.max(0, oneWayDistance - vehicle.airportIncludedKm);
-    const baseFare = vehicle.airportBaseFare + extraKm * vehicle.extraKmRate;
+    const minAirportKm = 20;
+    const billableKm = Math.max(oneWayDistance, minAirportKm);
+    const minKmApplied = oneWayDistance < minAirportKm;
+    const perKmRate = vehicle.extraKmRate;
+    const baseFare = billableKm * perKmRate;
     const estimatedTollAndPermit = oneWayDistance > 40 ? 140 : 0;
     const gstAmount = 0;
     const totalFare = baseFare + estimatedTollAndPermit + interstatePermitFee;
     return {
       distanceKm: oneWayDistance,
-      billableKm: Math.max(oneWayDistance, vehicle.airportIncludedKm),
+      billableKm,
       days: 1,
       baseFare,
       driverBata: 0,
@@ -291,9 +294,9 @@ export function calculateFare(
       interstateStates,
       gstAmount,
       totalFare,
-      perKmRate: vehicle.extraKmRate,
-      minKmApplied: oneWayDistance <= vehicle.airportIncludedKm,
-      minKmRuleLabel: `Up to ${vehicle.airportIncludedKm} km included`,
+      perKmRate,
+      minKmApplied,
+      minKmRuleLabel: minKmApplied ? `Min 20 km applied` : `${billableKm} km airport transfer`,
       savingsVsSurge: 0,
     };
   }
