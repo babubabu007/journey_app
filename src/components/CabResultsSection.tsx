@@ -1,9 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Bus,
   Calendar,
   Car,
+  Check,
+  ChevronDown,
   Filter,
   Fuel,
   MapPin,
@@ -359,7 +361,19 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
   const [fuelFilter, setFuelFilter] = useState<FuelFilter>('All');
   const [vehicleSearch, setVehicleSearch] = useState('');
   const [sortBy, setSortBy] = useState<'price_asc' | 'rating_desc' | 'seats_desc'>('price_asc');
+  const [sortMenuOpen, setSortMenuOpen] = useState(false);
+  const sortRef = useRef<HTMLDivElement>(null);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (sortRef.current && !sortRef.current.contains(e.target as Node)) {
+        setSortMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
   const [nonAcByVehicleId, setNonAcByVehicleId] = useState<Record<string, boolean>>({});
   const [vanPackageByVehicleId, setVanPackageByVehicleId] = useState<
     Record<string, '5hr_50km' | '10hr_100km'>
@@ -870,18 +884,71 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                     <span>Filters{activeFilterChips.length > 0 ? ` (${activeFilterChips.length})` : ''}</span>
                   </button>
 
-                  <select
-                    id="fleet-sort-by"
-                    name="sortBy"
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                    aria-label="Sort vehicles"
-                    className="h-10 sm:h-11 px-3 sm:px-4 rounded-full sm:rounded-[20px] bg-[#F6F5FA] border border-[#DFDCE8] hover:border-[#212121] text-xs sm:text-sm font-medium text-[#212121] shadow-2xs focus:outline-none cursor-pointer shrink-0"
-                  >
-                    <option value="price_asc">Lowest Fare</option>
-                    <option value="rating_desc">Top Rated</option>
-                    <option value="seats_desc">Most Seats</option>
-                  </select>
+                  <div ref={sortRef} className="relative shrink-0">
+                    <button
+                      id="fleet-sort-by"
+                      type="button"
+                      onClick={() => setSortMenuOpen((o) => !o)}
+                      aria-haspopup="listbox"
+                      aria-expanded={sortMenuOpen}
+                      className="h-10 sm:h-11 px-3.5 sm:px-4 rounded-full bg-[#F6F5FA] border border-[#DFDCE8] hover:border-[#DC2626] text-xs sm:text-sm font-bold text-[#0A0A0A] shadow-2xs transition-colors inline-flex items-center gap-2 cursor-pointer"
+                    >
+                      <span>
+                        {sortBy === 'price_asc'
+                          ? 'Lowest Fare'
+                          : sortBy === 'rating_desc'
+                          ? 'Top Rated'
+                          : 'Most Seats'}
+                      </span>
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 text-[#DC2626] transition-transform ${
+                          sortMenuOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+
+                    {sortMenuOpen && (
+                      <div
+                        role="listbox"
+                        className="absolute right-0 top-full mt-1.5 z-30 w-44 bg-white rounded-xl border border-[#E7E7E7] shadow-2xl overflow-hidden"
+                      >
+                        <div className="px-3 py-2 bg-[#0A0A0A] text-white text-[10px] font-bold uppercase tracking-wider">
+                          Sort Vehicles
+                        </div>
+                        <div className="p-1.5 space-y-1">
+                          {(
+                            [
+                              { value: 'price_asc', label: 'Lowest Fare' },
+                              { value: 'rating_desc', label: 'Top Rated' },
+                              { value: 'seats_desc', label: 'Most Seats' },
+                            ] as const
+                          ).map((opt) => {
+                            const active = sortBy === opt.value;
+                            return (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                role="option"
+                                aria-selected={active}
+                                onClick={() => {
+                                  setSortBy(opt.value);
+                                  setSortMenuOpen(false);
+                                }}
+                                className={`w-full px-2.5 py-2 rounded-lg text-left text-xs font-bold flex items-center justify-between transition-colors cursor-pointer ${
+                                  active
+                                    ? 'bg-[#FEF2F2] text-[#DC2626]'
+                                    : 'text-[#0A0A0A] hover:bg-[#F5F5F5]'
+                                }`}
+                              >
+                                <span>{opt.label}</span>
+                                {active && <Check className="w-3.5 h-3.5 text-[#DC2626]" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
