@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, ChevronDown, Car, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, ChevronDown, Car, Phone } from 'lucide-react';
 import { CATEGORY_CARDS, FAQ_ITEMS, POPULAR_ROUTES, VEHICLE_FLEET } from '../data/fleetData';
 import type { PopularRoute } from '../data/fleetData';
 import { formatINR } from '../utils/fareEngine';
@@ -15,67 +15,45 @@ export const PopularRoutesAndTariffs: React.FC<PopularRoutesAndTariffsProps> = (
 
   return (
     <>
-      {/* POPULAR ROUTES */}
-      <section id="routes" className="py-8 sm:py-12 bg-white border-b border-[#E2E8F0]">
+      {/* POPULAR ROUTES (Horizontal swipe on mobile, grid on desktop) */}
+      <section id="routes" className="py-7 sm:py-12 bg-white border-b border-[#E2E8F0]">
         <div className="max-w-5xl mx-auto px-3.5 sm:px-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5 sm:mb-6">
-            <div>
-              <span className="inline-block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#DC2626] mb-1">
-                South India Intercity
-              </span>
-              <h2 className="font-display font-extrabold text-[18px] sm:text-[24px] text-[#111111] tracking-tight leading-tight">
-                Popular Routes
-              </h2>
-              <p className="text-xs sm:text-sm text-[#525252] mt-1">
-                Tap any route to auto-fill live distance and transparent cab fares.
-              </p>
-            </div>
+          <div className="mb-4 sm:mb-6">
+            <h2 className="font-display font-bold text-base sm:text-xl text-[#0A0A0A]">
+              Popular Routes
+            </h2>
+            <p className="text-xs text-[#64748B] mt-0.5">
+              Tap any route to auto-fill Google Maps distance & fares.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3">
             {POPULAR_ROUTES.map((route) => (
               <button
                 key={route.id}
                 type="button"
                 onClick={() => onSelectRoute(route)}
-                className="group text-left bg-white hover:bg-[#FFFDFD] rounded-2xl border border-[#E5E5E5] hover:border-[#DC2626] p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_24px_rgba(220,38,38,0.08)] transition-all flex flex-col justify-between gap-3.5 cursor-pointer"
+                className="group text-left bg-[#F8FAFC] hover:bg-[#FEF2F2] rounded-xl border border-[#E2E8F0] hover:border-[#DC2626] p-3 sm:p-3.5 transition-all flex flex-col justify-between gap-2.5 sm:gap-3 cursor-pointer"
               >
-                <div className="space-y-2.5">
-                  {/* Top Metadata: State Pill + Distance */}
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#FEF2F2] border border-[#FECACA] text-[10px] font-bold uppercase tracking-wider text-[#DC2626] truncate">
-                      {route.stateTag}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#525252] shrink-0">
-                      <MapPin className="w-3.5 h-3.5 text-[#DC2626]" />
+                <div>
+                  <div className="flex items-center justify-between gap-1 text-[10px] sm:text-[11px] text-[#64748B] mb-1">
+                    <span className="font-semibold text-[#DC2626] truncate">{route.stateTag}</span>
+                    <span className="shrink-0">
                       {route.distanceKm} km
                     </span>
                   </div>
-
-                  {/* Primary Focal Point: Origin -> Destination */}
-                  <div>
-                    <div className="font-display font-extrabold text-[15px] sm:text-[17px] text-[#111111] flex items-center gap-2 flex-wrap leading-snug">
-                      <span>{route.from.split(',')[0]}</span>
-                      <ArrowRight className="w-4 h-4 text-[#DC2626] shrink-0" />
-                      <span>{route.to.split(',')[0]}</span>
-                    </div>
-                    <p className="text-[11px] sm:text-xs font-medium text-[#6B7280] mt-1">
-                      Verified AC Chauffeur • Instant Dispatch
-                    </p>
+                  <div className="font-display font-bold text-xs sm:text-sm text-[#0A0A0A] flex items-center gap-1 flex-wrap leading-snug">
+                    <span>{route.from.split(',')[0]}</span>
+                    <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#DC2626] shrink-0" />
+                    <span>{route.to.split(',')[0]}</span>
                   </div>
                 </div>
 
-                {/* Bottom Bar: Starting Fare + Pill CTA */}
-                <div className="pt-3 border-t border-[#F0EFF4] flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] leading-none mb-0.5">
-                      Starting From
-                    </div>
-                    <div className="font-display font-black text-[18px] sm:text-[20px] text-[#111111] leading-tight">
-                      {formatINR(route.startingFare)}
-                    </div>
-                  </div>
-                  <span className="px-3.5 py-1.5 rounded-full bg-[#111111] group-hover:bg-[#DC2626] text-white text-xs font-bold inline-flex items-center gap-1 transition-colors shrink-0">
+                <div className="pt-2 border-t border-[#E2E8F0] flex items-center justify-between gap-1">
+                  <span className="font-display font-bold text-xs sm:text-sm text-[#0A0A0A]">
+                    {formatINR(route.startingFare)}
+                  </span>
+                  <span className="text-[10px] sm:text-[11px] font-semibold text-[#DC2626]">
                     Select →
                   </span>
                 </div>
