@@ -217,6 +217,14 @@ const VehicleTiltCard: React.FC<VehicleTiltCardProps> = ({
                     : 'At actuals'}
                 </div>
               </div>
+              {(fare.interstatePermitFee ?? 0) > 0 && (
+                <div className="col-span-3 pt-1 border-t border-[#DFDCE8] flex items-center justify-between text-[#991B1B]">
+                  <span>
+                    State Permit ({fare.interstateStates?.join(', ')})
+                  </span>
+                  <span className="font-bold">+{formatINR(fare.interstatePermitFee ?? 0)}</span>
+                </div>
+              )}
             </div>
           </div>
 
@@ -300,22 +308,39 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
     }
   }, [activeFleetCategory]);
 
+  const allowRoundTripVans =
+    search.tripType === 'roundtrip' || search.tripType === 'hourly';
+
   const allEnriched = useMemo(
     () =>
-      VEHICLE_FLEET.map((vehicle) => ({
-        vehicle,
-        fare: calculateFare(vehicle, search, liveDistanceKm),
-      })),
-    [search, liveDistanceKm]
+      VEHICLE_FLEET.filter((v) => !v.roundTripAndLocalOnly || allowRoundTripVans).map(
+        (vehicle) => ({
+          vehicle,
+          fare: calculateFare(vehicle, search, liveDistanceKm),
+        })
+      ),
+    [search, liveDistanceKm, allowRoundTripVans]
+  );
+
+  const visibleCategoryCards = useMemo(
+    () =>
+      CATEGORY_CARDS.filter(
+        (c) =>
+          c.category !== 'Force Urbania / Tempo Traveller' || allowRoundTripVans
+      ),
+    [allowRoundTripVans]
   );
 
   const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { All: VEHICLE_FLEET.length };
-    for (const card of CATEGORY_CARDS) {
-      counts[card.category] = VEHICLE_FLEET.filter((v) => v.category === card.category).length;
+    const available = VEHICLE_FLEET.filter(
+      (v) => !v.roundTripAndLocalOnly || allowRoundTripVans
+    );
+    const counts: Record<string, number> = { All: available.length };
+    for (const card of visibleCategoryCards) {
+      counts[card.category] = available.filter((v) => v.category === card.category).length;
     }
     return counts;
-  }, []);
+  }, [allowRoundTripVans, visibleCategoryCards]);
 
   const enrichedFleet = useMemo(() => {
     const q = vehicleSearch.trim().toLowerCase();
@@ -602,7 +627,7 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:gap-4">
-            {CATEGORY_CARDS.map((card) => {
+            {visibleCategoryCards.map((card) => {
               const sampleVehicles = allEnriched.filter(
                 (item) => item.vehicle.category === card.category
               );

@@ -249,13 +249,17 @@ export async function fetchOrsDrivingDistance(
   pickup: string,
   drop: string,
   tripType: 'oneway' | 'roundtrip' | 'airport' | 'hourly',
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  stops: string[] = []
 ): Promise<RouteDistanceResult> {
   if (tripType === 'hourly') {
     return { distanceKm: 80, durationMin: 480, source: 'fallback' };
   }
 
-  const cacheKey = `${pickup.trim().toLowerCase()}|${drop.trim().toLowerCase()}`;
+  const activeStops =
+    tripType === 'roundtrip' ? stops.map((s) => s.trim()).filter(Boolean).slice(0, 3) : [];
+  const waypoints = [pickup, ...activeStops, drop];
+  const cacheKey = waypoints.map((w) => w.trim().toLowerCase()).join('|');
   const cached = distanceCache.get(cacheKey);
   if (cached) return cached;
 
@@ -267,27 +271,34 @@ export async function fetchOrsDrivingDistance(
   };
 
   try {
-    const [fromCoords, toCoords] = await Promise.all([
-      resolveCoordinates(pickup, signal),
-      resolveCoordinates(drop, signal),
-    ]);
+    const resolved = await Promise.all(
+      waypoints.map((w) => resolveCoordinates(w, signal))
+    );
 
-    if (!fromCoords || !toCoords) {
+    if (resolved.some((c) => !c)) {
       return fallbackResult;
     }
 
+    const coordinates = resolved as [number, number][];
+
     const coordFallbackKm = (() => {
       const R = 6371;
-      const dLat = ((toCoords[1] - fromCoords[1]) * Math.PI) / 180;
-      const dLng = ((toCoords[0] - fromCoords[0]) * Math.PI) / 180;
-      const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos((fromCoords[1] * Math.PI) / 180) *
-          Math.cos((toCoords[1] * Math.PI) / 180) *
-          Math.sin(dLng / 2) *
-          Math.sin(dLng / 2);
-      const straight = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return Math.max(10, Math.round(straight * 1.28));
+      let totalKm = 0;
+      for (let i = 0; i < coordinates.length - 1; i++) {
+        const c1 = coordinates[i];
+        const c2 = coordinates[i + 1];
+        const dLat = ((c2[1] - c1[1]) * Math.PI) / 180;
+        const dLng = ((c2[0] - c1[0]) * Math.PI) / 180;
+        const a =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos((c1[1] * Math.PI) / 180) *
+            Math.cos((c2[1] * Math.PI) / 180) *
+            Math.sin(dLng / 2) *
+            Math.sin(dLng / 2);
+        const straight = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        totalKm += straight * 1.28;
+      }
+      return Math.max(10, Math.round(totalKm));
     })();
 
     const coordFallbackResult: RouteDistanceResult = {
@@ -309,7 +320,7 @@ export async function fetchOrsDrivingDistance(
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          coordinates: [fromCoords, toCoords],
+          coordinates,
           preference: 'fastest',
         }),
         signal,

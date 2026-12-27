@@ -175,7 +175,13 @@ export function App() {
 
     const timer = window.setTimeout(() => {
       setIsCalculatingDistance(true);
-      fetchOrsDrivingDistance(search.pickup, search.drop, search.tripType, controller.signal)
+      fetchOrsDrivingDistance(
+        search.pickup,
+        search.drop,
+        search.tripType,
+        controller.signal,
+        search.stops ?? []
+      )
         .then((res) => {
           if (!controller.signal.aborted) {
             setRouteDistance(res);
@@ -192,7 +198,7 @@ export function App() {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [search.pickup, search.drop, search.tripType]);
+  }, [search.pickup, search.drop, search.tripType, search.stops]);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);

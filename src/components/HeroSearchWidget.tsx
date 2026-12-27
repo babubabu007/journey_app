@@ -7,10 +7,11 @@ import {
   Loader2,
   MapPin,
   Navigation,
+  Plus,
   X,
 } from 'lucide-react';
 import type { HourlyPackage, RouteDistanceResult, SearchQuery, TripType } from '../types/booking';
-import { getGoogleMapsUrl, isSameCityTrip } from '../utils/fareEngine';
+import { detectInterstateStates, getGoogleMapsUrl, isSameCityTrip } from '../utils/fareEngine';
 import {
   formatDuration,
   registerPlaceCoordinates,
@@ -37,6 +38,9 @@ interface HeroSearchWidgetProps {
 type ActivePopover =
   | 'pickup'
   | 'drop'
+  | 'stop-0'
+  | 'stop-1'
+  | 'stop-2'
   | 'departure'
   | 'return'
   | 'guests'
@@ -106,8 +110,15 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
   }, []);
 
   useEffect(() => {
-    if (activePopover !== 'pickup' && activePopover !== 'drop') return;
-    const query = activePopover === 'pickup' ? search.pickup : search.drop;
+    const isStop = activePopover?.startsWith('stop-');
+    if (activePopover !== 'pickup' && activePopover !== 'drop' && !isStop) return;
+    const stopIdx = isStop ? Number(activePopover?.split('-')[1]) : -1;
+    const query =
+      activePopover === 'pickup'
+        ? search.pickup
+        : activePopover === 'drop'
+        ? search.drop
+        : (search.stops?.[stopIdx] ?? '');
     const controller = new AbortController();
 
     const timer = window.setTimeout(() => {
@@ -129,10 +140,11 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [activePopover, search.pickup, search.drop]);
+  }, [activePopover, search.pickup, search.drop, search.stops]);
 
   const mapsUrl = getGoogleMapsUrl(search.pickup, search.drop);
   const sameCityDetected = isSameCityTrip(search.pickup, search.drop, routeDistance.distanceKm);
+  const interstateStates = detectInterstateStates(search);
   const pickupFmt = formatMmtDate(search.pickupDate);
   const returnFmt = formatMmtDate(search.returnDate);
 
@@ -637,6 +649,117 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
               )}
             </div>
           </div>
+
+          {/* Round-Trip Stops (Up to 3 stops, only for Round-Trip) */}
+          {search.tripType === 'roundtrip' && (
+            <div className="mt-3 pt-2.5 border-t border-[#F2F2F2]">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#4A4A4A]">
+                  Round-Trip Stops ({(search.stops ?? []).length}/3)
+                </span>
+                {(search.stops ?? []).length < 3 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChangeSearch({
+                        ...search,
+                        stops: [...(search.stops ?? []), ''],
+                      })
+                    }
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FEF2F2] hover:bg-[#DC2626] text-[#DC2626] hover:text-white text-[11px] font-bold transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>Add Stop</span>
+                  </button>
+                )}
+              </div>
+
+              {(search.stops ?? []).length > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {(search.stops ?? []).map((stopVal, idx) => {
+                    const popKey = `stop-${idx}` as ActivePopover;
+                    return (
+                      <div key={idx} className="relative">
+                        <div className="flex items-center gap-1.5 rounded-lg border border-[#E7E7E7] focus-within:border-[#DC2626] bg-[#FAFAFA] px-2.5 py-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-[#DC2626] shrink-0" />
+                          <input
+                            type="text"
+                            value={stopVal}
+                            onFocus={() => setActivePopover(popKey)}
+                            onChange={(e) => {
+                              const nextStops = [...(search.stops ?? [])];
+                              nextStops[idx] = e.target.value;
+                              onChangeSearch({ ...search, stops: nextStops });
+                              setActivePopover(popKey);
+                            }}
+                            placeholder={`Stop ${idx + 1} (e.g. Munnar, Tirupati)`}
+                            className="w-full bg-transparent text-[12px] font-bold text-black focus:outline-none truncate"
+                          />
+                          <button
+                            type="button"
+                            aria-label={`Remove stop ${idx + 1}`}
+                            onClick={() => {
+                              const nextStops = (search.stops ?? []).filter((_, i) => i !== idx);
+                              onChangeSearch({ ...search, stops: nextStops });
+                              setActivePopover(null);
+                            }}
+                            className="text-[#737373] hover:text-[#DC2626] cursor-pointer shrink-0"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        {activePopover === popKey && (
+                          <div className="absolute left-0 right-0 top-full mt-1 z-30 bg-white rounded-lg border border-[#E7E7E7] shadow-2xl max-h-56 overflow-y-auto">
+                            {isSearchingPlaces && suggestions.length === 0 ? (
+                              <div className="px-3 py-2.5 text-[12px] text-[#4A4A4A]">
+                                Searching places...
+                              </div>
+                            ) : suggestions.length > 0 ? (
+                              suggestions.map((item) => (
+                                <button
+                                  key={item.id}
+                                  type="button"
+                                  onClick={() => {
+                                    registerPlaceCoordinates(item.label, item.coordinates);
+                                    const nextStops = [...(search.stops ?? [])];
+                                    nextStops[idx] = item.label;
+                                    onChangeSearch({ ...search, stops: nextStops });
+                                    setActivePopover(null);
+                                  }}
+                                  className="w-full px-3 py-2 text-left hover:bg-[#FEF2F2] flex items-center gap-2 border-b border-[#F2F2F2] last:border-none cursor-pointer"
+                                >
+                                  <MapPin className="w-3.5 h-3.5 text-[#DC2626] shrink-0" />
+                                  <div className="min-w-0">
+                                    <div className="text-[12px] font-bold text-black truncate">
+                                      {item.label}
+                                    </div>
+                                    <div className="text-[10px] text-[#4A4A4A] truncate">
+                                      {item.subLabel}
+                                    </div>
+                                  </div>
+                                </button>
+                              ))
+                            ) : (
+                              <div className="px-3 py-2.5 text-[12px] text-[#4A4A4A]">
+                                No matching places found
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {interstateStates.length > 0 && (
+            <div className="mt-2.5 px-3 py-1.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[11px] font-bold text-[#991B1B]">
+              Interstate Permit ({interstateStates.join(', ')}): +₹{interstateStates.length * 499} (₹499 per non-TN state)
+            </div>
+          )}
 
           {/* Quick Route Shortcuts */}
           <div className="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[12px]">

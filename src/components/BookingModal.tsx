@@ -162,6 +162,12 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       `Trip Type: ${tripMode}`,
       `From: ${search.pickup}`,
       search.tripType !== 'hourly' ? `To: ${search.drop}` : `Package: ${search.hourlyPackage.replace('_', ' / ')}`,
+      search.tripType === 'roundtrip' && (search.stops ?? []).filter(Boolean).length > 0
+        ? `Stops: ${(search.stops ?? []).filter(Boolean).join(' -> ')}`
+        : '',
+      (fare.interstatePermitFee ?? 0) > 0
+        ? `State Permit (${fare.interstateStates?.join(', ')}): ${formatINR(fare.interstatePermitFee ?? 0)}`
+        : '',
       `Distance: ${fare.billableKm} km (${fare.minKmRuleLabel})`,
       `Pickup Date & Time: ${search.pickupDate} at ${search.pickupTime}`,
       search.tripType === 'roundtrip' ? `Return Date: ${search.returnDate}` : '',

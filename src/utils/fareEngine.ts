@@ -106,6 +106,60 @@ export function isSameCityTrip(pickup: string, drop: string, distanceKm?: number
   return false;
 }
 
+const NON_TN_STATE_PATTERNS: { state: string; patterns: string[] }[] = [
+  {
+    state: 'Kerala',
+    patterns: ['kerala', ', kl', ' kl', 'kochi', 'cochin', 'munnar', 'alleppey', 'alappuzha', 'trivandrum', 'thiruvananthapuram', 'kozhikode', 'wayanad', 'thrissur', 'palakkad', 'thekkady', 'kovalam'],
+  },
+  {
+    state: 'Karnataka',
+    patterns: ['karnataka', ', ka', ' ka', 'bengaluru', 'bangalore', 'mysuru', 'mysore', 'coorg', 'madikeri', 'mangaluru', 'mangalore', 'hubli', 'chikmagalur', 'hampi', 'udupi'],
+  },
+  {
+    state: 'Andhra Pradesh',
+    patterns: ['andhra pradesh', 'andhra', ', ap', ' ap', 'tirupati', 'tirumala', 'vijayawada', 'visakhapatnam', 'vizag', 'nellore', 'chittoor', 'kurnool', 'kadapa'],
+  },
+  {
+    state: 'Puducherry',
+    patterns: ['puducherry', 'pondicherry', 'pondy', ', py', ' py', 'karaikal', 'yanam', 'mahe'],
+  },
+  {
+    state: 'Telangana',
+    patterns: ['telangana', ', ts', ' ts', 'hyderabad', 'warangal'],
+  },
+];
+
+function detectNonTnState(location: string): string | null {
+  if (!location.trim()) return null;
+  const hub = findHub(location);
+  if (hub) {
+    return hub.state === 'Tamil Nadu' ? null : hub.state;
+  }
+  const lower = location.toLowerCase();
+  if (lower.includes('tamil nadu') || lower.includes(', tn')) return null;
+
+  for (const entry of NON_TN_STATE_PATTERNS) {
+    if (entry.patterns.some((p) => lower.includes(p))) {
+      return entry.state;
+    }
+  }
+  return null;
+}
+
+export function detectInterstateStates(search: SearchQuery): string[] {
+  if (search.tripType === 'hourly') return [];
+  const locationsToCheck = [
+    search.drop,
+    ...(search.tripType === 'roundtrip' ? search.stops ?? [] : []),
+  ];
+  const distinct = new Set<string>();
+  for (const loc of locationsToCheck) {
+    const st = detectNonTnState(loc);
+    if (st) distinct.add(st);
+  }
+  return Array.from(distinct);
+}
+
 export function isLuxuryAvailable(search: SearchQuery): boolean {
   const pickupMetro = isMetroLocation(search.pickup);
   if (search.tripType === 'hourly') {
@@ -176,6 +230,8 @@ export function calculateFare(
   const oneWayDistance =
     liveDistanceKm ?? estimateDistanceKm(search.pickup, search.drop, search.tripType);
   const days = calculateTripDays(search.pickupDate, search.returnDate, search.tripType);
+  const interstateStates = detectInterstateStates(search);
+  const interstatePermitFee = interstateStates.length * 499;
 
   if (search.tripType === 'hourly') {
     const pkgFare = vehicle.hourlyRates[search.hourlyPackage];
@@ -189,6 +245,8 @@ export function calculateFare(
       baseFare: pkgFare,
       driverBata: 0,
       estimatedTollAndPermit: 0,
+      interstatePermitFee: 0,
+      interstateStates: [],
       gstAmount,
       totalFare,
       perKmRate: Math.round(pkgFare / pkgKm),
@@ -203,7 +261,7 @@ export function calculateFare(
     const baseFare = vehicle.airportBaseFare + extraKm * vehicle.extraKmRate;
     const estimatedTollAndPermit = oneWayDistance > 40 ? 140 : 0;
     const gstAmount = 0;
-    const totalFare = baseFare + estimatedTollAndPermit;
+    const totalFare = baseFare + estimatedTollAndPermit + interstatePermitFee;
     return {
       distanceKm: oneWayDistance,
       billableKm: Math.max(oneWayDistance, vehicle.airportIncludedKm),
@@ -211,6 +269,8 @@ export function calculateFare(
       baseFare,
       driverBata: 0,
       estimatedTollAndPermit,
+      interstatePermitFee,
+      interstateStates,
       gstAmount,
       totalFare,
       perKmRate: vehicle.extraKmRate,
@@ -230,7 +290,7 @@ export function calculateFare(
     const driverBata = days * vehicle.driverBataPerDay;
     const estimatedTollAndPermit = Math.round(oneWayDistance * 1.4) * 2;
     const gstAmount = 0;
-    const totalFare = baseFare + driverBata + estimatedTollAndPermit;
+    const totalFare = baseFare + driverBata + estimatedTollAndPermit + interstatePermitFee;
     return {
       distanceKm: rawTotalKm,
       billableKm,
@@ -238,6 +298,8 @@ export function calculateFare(
       baseFare,
       driverBata,
       estimatedTollAndPermit,
+      interstatePermitFee,
+      interstateStates,
       gstAmount,
       totalFare,
       perKmRate,
@@ -256,7 +318,7 @@ export function calculateFare(
   const driverBata = vehicle.driverBataPerDay;
   const estimatedTollAndPermit = Math.round(oneWayDistance * 1.5);
   const gstAmount = 0;
-  const totalFare = baseFare + driverBata + estimatedTollAndPermit;
+  const totalFare = baseFare + driverBata + estimatedTollAndPermit + interstatePermitFee;
 
   return {
     distanceKm: oneWayDistance,
@@ -265,6 +327,8 @@ export function calculateFare(
     baseFare,
     driverBata,
     estimatedTollAndPermit,
+    interstatePermitFee,
+    interstateStates,
     gstAmount,
     totalFare,
     perKmRate,

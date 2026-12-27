@@ -56,6 +56,7 @@ export interface VehicleOption {
   tripsCompleted: number;
   badge?: string;
   metroOnly?: boolean;
+  roundTripAndLocalOnly?: boolean;
   features: string[];
   imageUrl: string;
 }
@@ -64,6 +65,7 @@ export interface SearchQuery {
   tripType: TripType;
   pickup: string;
   drop: string;
+  stops?: string[];
   pickupDate: string;
   returnDate: string;
   pickupTime: string;
@@ -78,6 +80,8 @@ export interface FareBreakdown {
   baseFare: number;
   driverBata: number;
   estimatedTollAndPermit: number;
+  interstatePermitFee?: number;
+  interstateStates?: string[];
   gstAmount: number;
   totalFare: number;
   perKmRate: number;
