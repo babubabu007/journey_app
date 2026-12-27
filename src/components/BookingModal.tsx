@@ -25,10 +25,13 @@ import type {
 } from '../types/booking';
 import { formatINR } from '../utils/fareEngine';
 import {
+  getCachedCoordinates,
   getExactRouteMapsUrl,
   getGoogleMapsPinUrl,
+  registerPlaceCoordinates,
   reverseGeocodeCoordinates,
 } from '../utils/orsDistance';
+import { MapPinModal } from './MapPinModal';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -60,6 +63,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const [flightOrTrainNo, setFlightOrTrainNo] = useState('');
   const [notes, setNotes] = useState('');
   const [isDetectingGps, setIsDetectingGps] = useState(false);
+  const [mapPinOpen, setMapPinOpen] = useState(false);
   const [cabCountOverride, setCabCountOverride] = useState<number | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [confirmedTicket, setConfirmedTicket] = useState<ConfirmedBooking | null>(null);
@@ -473,24 +477,34 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   <label className="block text-xs font-bold text-[#555555] uppercase">
                     Exact Pickup Address / Landmark *
                   </label>
-                  <button
-                    type="button"
-                    onClick={handleUseCurrentGps}
-                    disabled={isDetectingGps}
-                    className="text-xs font-bold text-[#DC2626] hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-60"
-                  >
-                    {isDetectingGps ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Detecting GPS...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Navigation className="w-3.5 h-3.5" />
-                        <span>Use Current GPS</span>
-                      </>
-                    )}
-                  </button>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setMapPinOpen(true)}
+                      className="text-xs font-bold text-[#0A0A0A] hover:text-[#DC2626] flex items-center gap-1 cursor-pointer"
+                    >
+                      <MapPin className="w-3.5 h-3.5 text-[#DC2626]" />
+                      <span>Pin on Map</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleUseCurrentGps}
+                      disabled={isDetectingGps}
+                      className="text-xs font-bold text-[#DC2626] hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-60"
+                    >
+                      {isDetectingGps ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Detecting GPS...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Navigation className="w-3.5 h-3.5" />
+                          <span>Use Current GPS</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
                 <div className="relative">
                   <MapPin className="w-4 h-4 text-[#DC2626] absolute left-3 top-3" />
@@ -756,6 +770,17 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           </div>
         )}
       </div>
+
+      <MapPinModal
+        isOpen={mapPinOpen}
+        title="Pin Exact Pickup Address"
+        initialCoordinates={getCachedCoordinates(pickupAddress || search.pickup)}
+        onClose={() => setMapPinOpen(false)}
+        onConfirm={({ label, coordinates }) => {
+          registerPlaceCoordinates(label, coordinates);
+          setPickupAddress(label);
+        }}
+      />
     </div>
   );
 };

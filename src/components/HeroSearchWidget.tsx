@@ -20,11 +20,13 @@ import {
 } from '../utils/fareEngine';
 import {
   formatDuration,
+  getCachedCoordinates,
   registerPlaceCoordinates,
   reverseGeocodeCoordinates,
   searchPlaces,
 } from '../utils/orsDistance';
 import type { PlaceSuggestion } from '../utils/orsDistance';
+import { MapPinModal } from './MapPinModal';
 import {
   ThemedDatePicker,
   ThemedGuestsPicker,
@@ -105,6 +107,7 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
   const [gpsModalOpen, setGpsModalOpen] = useState(false);
   const [gpsStatus, setGpsStatus] = useState<'prompt' | 'detecting' | 'error'>('prompt');
   const [gpsErrorMsg, setGpsErrorMsg] = useState('');
+  const [mapPinTarget, setMapPinTarget] = useState<'pickup' | 'drop' | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -356,14 +359,27 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                   <span className="text-[11px] sm:text-[12px] font-bold text-[#4A4A4A] uppercase tracking-wide">
                     From
                   </span>
-                  <button
-                    type="button"
-                    onClick={openGpsPopup}
-                    className="text-[11px] font-bold text-[#DC2626] hover:underline flex items-center gap-0.5 cursor-pointer"
-                  >
-                    <Navigation className="w-2.5 h-2.5" />
-                    <span>Use GPS</span>
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActivePopover(null);
+                        setMapPinTarget('pickup');
+                      }}
+                      className="text-[11px] font-bold text-[#0A0A0A] hover:text-[#DC2626] flex items-center gap-0.5 cursor-pointer"
+                    >
+                      <MapPin className="w-2.5 h-2.5 text-[#DC2626]" />
+                      <span>Pin Map</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={openGpsPopup}
+                      className="text-[11px] font-bold text-[#DC2626] hover:underline flex items-center gap-0.5 cursor-pointer"
+                    >
+                      <Navigation className="w-2.5 h-2.5" />
+                      <span>Use GPS</span>
+                    </button>
+                  </div>
                 </div>
 
                 <input
@@ -438,14 +454,29 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                     <span className="text-[11px] sm:text-[12px] font-bold text-[#4A4A4A] uppercase tracking-wide">
                       To
                     </span>
-                    <button
-                      type="button"
-                      onClick={handleSwap}
-                      className="md:hidden text-[11px] font-bold text-[#DC2626] flex items-center gap-0.5 cursor-pointer"
-                    >
-                      <ArrowLeftRight className="w-3 h-3" />
-                      <span>Swap</span>
-                    </button>
+                    <div className="flex items-center gap-2">
+                      {search.tripType !== 'airport' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActivePopover(null);
+                            setMapPinTarget('drop');
+                          }}
+                          className="text-[11px] font-bold text-[#0A0A0A] hover:text-[#DC2626] flex items-center gap-0.5 cursor-pointer"
+                        >
+                          <MapPin className="w-2.5 h-2.5 text-[#DC2626]" />
+                          <span>Pin Map</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleSwap}
+                        className="md:hidden text-[11px] font-bold text-[#DC2626] flex items-center gap-0.5 cursor-pointer"
+                      >
+                        <ArrowLeftRight className="w-3 h-3" />
+                        <span>Swap</span>
+                      </button>
+                    </div>
                   </div>
 
                   <input
@@ -930,6 +961,26 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
           </div>
         </div>
       )}
+      <MapPinModal
+        isOpen={mapPinTarget !== null}
+        title={mapPinTarget === 'pickup' ? 'Pin Pickup Location on Map' : 'Pin Drop Location on Map'}
+        initialCoordinates={
+          mapPinTarget === 'pickup'
+            ? getCachedCoordinates(search.pickup)
+            : mapPinTarget === 'drop'
+            ? getCachedCoordinates(search.drop)
+            : null
+        }
+        onClose={() => setMapPinTarget(null)}
+        onConfirm={({ label, coordinates }) => {
+          registerPlaceCoordinates(label, coordinates);
+          if (mapPinTarget === 'pickup') {
+            onChangeSearch({ ...search, pickup: label });
+          } else if (mapPinTarget === 'drop') {
+            onChangeSearch({ ...search, drop: label });
+          }
+        }}
+      />
     </section>
   );
 };
