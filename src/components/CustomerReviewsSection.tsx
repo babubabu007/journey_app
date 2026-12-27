@@ -75,77 +75,104 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
   };
 
   return (
-    <section id="reviews" className="py-7 sm:py-12 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+    <section id="reviews" className="py-8 sm:py-12 bg-[#F8FAFC] border-b border-[#E2E8F0]">
       <div className="max-w-5xl mx-auto px-3.5 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-2.5 mb-4 sm:mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5 sm:mb-6">
           <div className="min-w-0">
-            <div className="flex items-center flex-wrap gap-2">
-              <h2 className="font-display font-bold text-base sm:text-xl text-[#0A0A0A]">
+            <span className="inline-block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#DC2626] mb-1">
+              Trusted by Travellers
+            </span>
+            <div className="flex items-center flex-wrap gap-2.5">
+              <h2 className="font-display font-extrabold text-[18px] sm:text-[24px] text-[#111111] tracking-tight leading-tight">
                 Customer Reviews
               </h2>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEF2F2] text-[#DC2626] text-xs font-bold">
-                <Star className="w-3 h-3 fill-[#DC2626]" />
-                {avgRating} ({reviews.length})
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] text-xs font-extrabold">
+                <Star className="w-3.5 h-3.5 fill-[#DC2626]" />
+                {avgRating} • {reviews.length} Verified
               </span>
             </div>
-            <p className="text-xs text-[#64748B] mt-0.5">
-              Verified reviews from customers who completed their trip.
+            <p className="text-xs sm:text-sm text-[#525252] mt-1">
+              Genuine feedback from passengers who completed their trip with us.
             </p>
           </div>
 
           <button
             type="button"
             onClick={openReviewModal}
-            className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-[#DC2626] hover:bg-[#991B1B] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
+            className="self-start sm:self-auto px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-[#DC2626] hover:bg-[#991B1B] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors shadow-xs"
           >
-            <MessageSquarePlus className="w-3.5 h-3.5" />
+            <MessageSquarePlus className="w-4 h-4" />
             <span>Write Review</span>
           </button>
         </div>
 
         {/* Reviews Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3">
-          {reviews.map((rev) => (
-            <div
-              key={rev.id}
-              className="bg-white rounded-xl border border-[#E2E8F0] p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3"
-            >
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-0.5">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`w-3.5 h-3.5 ${
-                          i < rev.rating
-                            ? 'fill-[#DC2626] text-[#DC2626]'
-                            : 'text-slate-200'
-                        }`}
-                      />
-                    ))}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          {reviews.map((rev) => {
+            const initials = rev.customerName
+              .split(' ')
+              .map((part) => part[0])
+              .join('')
+              .slice(0, 2)
+              .toUpperCase();
+
+            return (
+              <div
+                key={rev.id}
+                className="bg-white rounded-2xl border border-[#E5E5E5] hover:border-[#DC2626]/50 p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] transition-all flex flex-col justify-between gap-3.5"
+              >
+                <div className="space-y-3">
+                  {/* Top Row: Stars + Verified Badge */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-0.5">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`w-4 h-4 ${
+                            i < rev.rating
+                              ? 'fill-[#DC2626] text-[#DC2626]'
+                              : 'text-slate-200'
+                          }`}
+                        />
+                      ))}
+                      <span className="ml-1.5 text-xs font-extrabold text-[#111111]">
+                        {rev.rating}.0
+                      </span>
+                    </div>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEF2F2] text-[#DC2626] text-[10px] font-bold uppercase tracking-wider">
+                      <CheckCircle2 className="w-3 h-3" />
+                      Verified Ride
+                    </span>
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#DC2626]">
-                    <CheckCircle2 className="w-3 h-3" />
-                    Verified Ride
+
+                  {/* Primary Focal Point: Review Quote */}
+                  <p className="text-[13px] sm:text-[14px] text-[#1F2937] font-medium leading-relaxed">
+                    "{rev.comment}"
+                  </p>
+                </div>
+
+                {/* Bottom Row: Customer Identity + Route/Vehicle + Date */}
+                <div className="pt-3 border-t border-[#F0EFF4] flex items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-full bg-[#111111] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                      {initials}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-bold text-xs sm:text-[13px] text-[#111111] truncate">
+                        {rev.customerName}
+                      </div>
+                      <div className="text-[11px] font-medium text-[#525252] truncate">
+                        {rev.route} • {rev.vehicleName}
+                      </div>
+                    </div>
+                  </div>
+                  <span className="text-[11px] font-medium text-[#6B7280] shrink-0">
+                    {rev.createdAt}
                   </span>
                 </div>
-
-                <p className="text-xs sm:text-sm text-[#334155] leading-relaxed">
-                  "{rev.comment}"
-                </p>
               </div>
-
-              <div className="pt-2.5 border-t border-[#F1F5F9] flex items-center justify-between text-[11px]">
-                <div>
-                  <div className="font-semibold text-[#0A0A0A]">{rev.customerName}</div>
-                  <div className="text-[#64748B]">
-                    {rev.route} • {rev.vehicleName}
-                  </div>
-                </div>
-                <span className="text-[#94A3B8] shrink-0">{rev.createdAt}</span>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
