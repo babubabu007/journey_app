@@ -737,12 +737,11 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                       onOpenFleetCategory(card.category);
                     }
                   }}
-                  className="group rounded-xl sm:rounded-2xl p-2.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-5 shadow-xs border border-[#DFDCE8] bg-white text-[#212121] hover:border-[#DC2626] transition-colors cursor-pointer text-left"
+                  className="group rounded-xl sm:rounded-2xl p-2 sm:p-4 flex flex-row items-center justify-between gap-2 sm:gap-5 shadow-xs border border-[#DFDCE8] bg-white text-[#212121] hover:border-[#DC2626] transition-colors cursor-pointer text-left"
                 >
-                  {/* Top/Left Wrapper: Image + Details side-by-side on mobile & desktop */}
-                  <div className="flex items-center gap-2.5 sm:gap-5 flex-1 min-w-0">
-                    {/* Compact Rectangular Side-Profile Vehicle Image */}
-                    <div className="w-20 h-14 sm:w-44 sm:h-24 rounded-lg bg-[#F6F5FA] flex items-center justify-center p-1 sm:p-1.5 shrink-0">
+                  {/* Left: Compact Rectangular Side-Profile Vehicle Image */}
+                  <div className="flex items-center gap-2 sm:gap-5 flex-1 min-w-0">
+                    <div className="w-14 h-11 sm:w-44 sm:h-24 rounded-lg bg-[#F6F5FA] flex items-center justify-center p-1 sm:p-1.5 shrink-0">
                       <img
                         src={card.imageUrl}
                         alt={card.title}
@@ -775,16 +774,16 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                         )}
                       </div>
 
-                      <h3 className="text-[14px] sm:text-[18px] font-bold leading-tight text-[#212121] truncate">
+                      <h3 className="text-[12px] sm:text-[18px] font-bold leading-tight text-[#212121] truncate">
                         {card.title}
                       </h3>
 
-                      <div className="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs text-[#6F6E73] flex-wrap">
+                      <div className="flex items-center gap-2 sm:gap-3 text-[10px] sm:text-xs text-[#6F6E73] flex-wrap">
                         <span className="inline-flex items-center gap-1">
                           <Users className="w-3 h-3 text-[#212121] shrink-0" />
                           {card.seatsLabel}
                         </span>
-                        <span className="inline-flex items-center gap-1">
+                        <span className="hidden sm:inline-flex items-center gap-1">
                           <Snowflake className="w-3 h-3 text-[#212121] shrink-0" />
                           Air Conditioner
                         </span>
@@ -805,18 +804,18 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                     </div>
                   </div>
 
-                  {/* Bottom (mobile) / Right (desktop): Starting Fare & Uniform-Width CTA */}
-                  <div className="pt-2 border-t border-[#F1F0F5] sm:pt-0 sm:border-t-0 shrink-0 flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 sm:gap-1.5">
-                    <div className="text-left sm:text-right">
-                      <div className="text-[15px] sm:text-[20px] font-extrabold text-[#212121] leading-tight">
+                  {/* Right Side (Mobile & Desktop): Starting Fare & Uniform-Width CTA */}
+                  <div className="shrink-0 flex flex-col items-end justify-center gap-1 sm:gap-1.5 text-right">
+                    <div>
+                      <div className="text-[13px] sm:text-[20px] font-extrabold text-[#212121] leading-tight">
                         {formatINR(startingFare)}
                       </div>
-                      <div className="text-[10px] sm:text-[11px] font-normal text-[#6F6E73]">
+                      <div className="text-[9px] sm:text-[11px] font-normal text-[#6F6E73]">
                         ₹{perKm}/km
                       </div>
                     </div>
 
-                    <span className="w-[138px] sm:w-[196px] h-8 sm:h-10 px-2 rounded-full font-semibold text-[9.5px] sm:text-xs uppercase tracking-wider text-center inline-flex items-center justify-center bg-[#212121] group-hover:bg-[#DC2626] text-white shadow-xs transition-colors whitespace-nowrap shrink-0">
+                    <span className="w-[108px] sm:w-[196px] h-7 sm:h-10 px-1.5 sm:px-3 rounded-full font-semibold text-[8.5px] sm:text-xs uppercase tracking-tight sm:tracking-wider text-center inline-flex items-center justify-center bg-[#212121] group-hover:bg-[#DC2626] text-white shadow-xs transition-colors whitespace-nowrap shrink-0 truncate">
                       {card.ctaLabel}
                     </span>
                   </div>
