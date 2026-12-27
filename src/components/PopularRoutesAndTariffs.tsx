@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, ChevronDown, Car, Phone } from 'lucide-react';
+import { ArrowRight, ChevronDown, Phone } from 'lucide-react';
 import { CATEGORY_CARDS, FAQ_ITEMS, POPULAR_ROUTES, VEHICLE_FLEET } from '../data/fleetData';
 import type { PopularRoute } from '../data/fleetData';
 import { formatINR } from '../utils/fareEngine';
@@ -174,15 +174,14 @@ export const PopularRoutesAndTariffs: React.FC<PopularRoutesAndTariffsProps> = (
       {/* COMPACT FOOTER */}
       <footer className="bg-[#0A0A0A] text-slate-300 py-7 pb-28 md:pb-8">
         <div className="max-w-5xl mx-auto px-3.5 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-[#DC2626] flex items-center justify-center text-white">
-              <Car className="w-3.5 h-3.5" />
-            </div>
-            <div>
-              <div className="font-display font-bold text-xs text-white">JOURNEY CAR RENTALS</div>
-              <div className="text-[11px] text-slate-400">
-                TN • KL • KA • AP • PY
-              </div>
+          <div className="flex items-center gap-3">
+            <img
+              src="/brand-logo.webp"
+              alt="Journey Car Rentals"
+              className="h-9 sm:h-10 w-auto rounded-md object-contain shrink-0"
+            />
+            <div className="text-[11px] text-slate-400 font-medium">
+              TN • KL • KA • AP • PY
             </div>
           </div>
 
