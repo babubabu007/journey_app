@@ -235,11 +235,11 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 pt-safe sm:pt-0 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs sm:p-4 overflow-y-auto">
-      <div className="bg-white w-full max-w-xl rounded-t-2xl sm:rounded-2xl border border-[#E2E8F0] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div className="bg-white w-full max-w-xl rounded-t-2xl sm:rounded-2xl border border-[#D8D1C4] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
         {/* Modal Header */}
-        <div className="px-4 sm:px-5 py-3.5 bg-[#0A0A0A] text-white flex items-center justify-between shrink-0">
+        <div className="px-4 sm:px-5 py-3.5 bg-[#020A38] text-white flex items-center justify-between shrink-0">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#F87171]">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#C7D6F5]">
               {step === 4 ? 'Confirmed' : `Step ${step} of 3 • ${vehicle.name}`}
             </span>
             <h3 className="font-display font-bold text-base text-white">
@@ -264,36 +264,36 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           {/* STEP 1: TRIP SUMMARY & ADD-ONS */}
           {step === 1 && (
             <>
-              <div className="bg-[#F5F6F5] rounded-xl p-4 border border-[#E2E8E2] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="bg-[#F4F1EA] rounded-xl p-4 border border-[#D8D1C4] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
-                  <div className="text-sm font-bold text-[#222222]">
+                  <div className="text-sm font-bold text-[#0A0D1C]">
                     {search.pickup} {search.tripType !== 'hourly' && `→ ${search.drop}`}
                   </div>
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#555555]">
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#3E4663]">
                     <span className="flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5 text-[#0B6623]" />
+                      <Calendar className="w-3.5 h-3.5 text-[#1E40B8]" />
                       {search.pickupDate}
                     </span>
                     <span className="flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-[#0B6623]" />
+                      <Clock className="w-3.5 h-3.5 text-[#1E40B8]" />
                       {search.pickupTime}
                     </span>
                     <span>• {vehicle.models}</span>
                   </div>
                 </div>
                 <div className="text-left sm:text-right shrink-0">
-                  <div className="text-xs text-[#555555]">
+                  <div className="text-xs text-[#3E4663]">
                     Base Trip Fare {cabCount > 1 ? `(${cabCount} Cabs)` : ''}
                   </div>
-                  <div className="font-display font-bold text-xl text-[#0B6623]">
+                  <div className="font-display font-bold text-xl text-[#1E40B8]">
                     {formatINR(fare.totalFare * cabCount)}
                   </div>
                 </div>
               </div>
 
               {recommendedCabs > 1 && (
-                <div className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                  <div className="text-xs text-[#991B1B]">
+                <div className="rounded-xl bg-[#E8EFFC] border border-[#C7D6F5] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="text-xs text-[#020A38]">
                     <strong>Multi-Cab Suggestion:</strong> {search.passengers} guests exceed 1 {vehicle.name} ({vehicle.seats} seats). We recommend booking{' '}
                     <strong>
                       {recommendedCabs} cabs ({recommendedCabs === 2 ? 'twice' : recommendedCabs === 3 ? 'thrice' : `${recommendedCabs} times`})
@@ -305,8 +305,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                       onClick={() => setCabCountOverride(1)}
                       className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer ${
                         cabCount === 1
-                          ? 'bg-[#0A0A0A] text-white border-[#0A0A0A]'
-                          : 'bg-white text-[#0A0A0A] border-[#E5E5E5]'
+                          ? 'bg-[#020A38] text-white border-[#020A38]'
+                          : 'bg-white text-[#020A38] border-[#D8D1C4]'
                       }`}
                     >
                       1 Cab
@@ -316,8 +316,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                       onClick={() => setCabCountOverride(recommendedCabs)}
                       className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer ${
                         cabCount === recommendedCabs
-                          ? 'bg-[#DC2626] text-white border-[#DC2626]'
-                          : 'bg-white text-[#DC2626] border-[#FECACA]'
+                          ? 'bg-[#1E40B8] text-white border-[#1E40B8]'
+                          : 'bg-white text-[#1E40B8] border-[#C7D6F5]'
                       }`}
                     >
                       {recommendedCabs} Cabs
@@ -327,10 +327,10 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               )}
 
               <div>
-                <h4 className="font-display font-bold text-base text-[#0A0A0A]">
+                <h4 className="font-display font-bold text-base text-[#020A38]">
                   Personalize Your Journey
                 </h4>
-                <p className="text-xs text-[#525252] mb-3">Optional add-ons</p>
+                <p className="text-xs text-[#3E4663] mb-3">Optional add-ons</p>
                 <div className="space-y-2.5">
                   {BOOKING_ADDONS.map((addon) => {
                     const checked = selectedAddonIds.includes(addon.id);
@@ -339,8 +339,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                         key={addon.id}
                         className={`rounded-xl border transition-all ${
                           checked
-                            ? 'bg-[#FEF2F2] border-[#DC2626]'
-                            : 'bg-white border-[#E5E5E5] hover:border-[#DC2626]/50'
+                            ? 'bg-[#E8EFFC] border-[#1E40B8]'
+                            : 'bg-white border-[#D8D1C4] hover:border-[#1E40B8]/50'
                         }`}
                       >
                         <label className="flex items-start justify-between gap-3 p-3.5 cursor-pointer">
@@ -349,11 +349,11 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                               type="checkbox"
                               checked={checked}
                               onChange={() => toggleAddon(addon.id)}
-                              className="mt-1 w-4 h-4 accent-[#DC2626] rounded cursor-pointer"
+                              className="mt-1 w-4 h-4 accent-[#1E40B8] rounded cursor-pointer"
                             />
                             <div>
-                              <div className="text-sm font-semibold text-[#0A0A0A]">{addon.label}</div>
-                              <div className="text-xs text-[#525252] mt-0.5">{addon.description}</div>
+                              <div className="text-sm font-semibold text-[#020A38]">{addon.label}</div>
+                              <div className="text-xs text-[#3E4663] mt-0.5">{addon.description}</div>
                               {addon.badge && (
                                 <span className="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
                                   {addon.badge}
@@ -361,14 +361,14 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                               )}
                             </div>
                           </div>
-                          <span className="text-sm font-bold text-[#0A0A0A] shrink-0">
+                          <span className="text-sm font-bold text-[#020A38] shrink-0">
                             {addon.perKm ? `+₹${addon.price}/km` : `+${formatINR(addon.price)}`}
                           </span>
                         </label>
 
                         {addon.id === 'addon-language' && checked && (
-                          <div className="px-3.5 pb-3.5 pt-2 border-t border-[#FECACA]">
-                            <div className="text-[11px] font-bold uppercase tracking-wider text-[#991B1B] mb-2">
+                          <div className="px-3.5 pb-3.5 pt-2 border-t border-[#C7D6F5]">
+                            <div className="text-[11px] font-bold uppercase tracking-wider text-[#020A38] mb-2">
                               Select Preferred Language
                             </div>
                             <div className="flex flex-wrap gap-1.5">
@@ -382,8 +382,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                                       onClick={() => setPreferredLanguage(lang)}
                                       className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
                                         activeLang
-                                          ? 'bg-[#DC2626] text-white border-[#DC2626]'
-                                          : 'bg-white text-[#0A0A0A] border-[#E5E5E5] hover:border-[#DC2626]'
+                                          ? 'bg-[#1E40B8] text-white border-[#1E40B8]'
+                                          : 'bg-white text-[#020A38] border-[#D8D1C4] hover:border-[#1E40B8]'
                                       }`}
                                     >
                                       {lang}
@@ -413,33 +413,33 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#555555] uppercase mb-1.5">
+                  <label className="block text-xs font-bold text-[#3E4663] uppercase mb-1.5">
                     Full Name *
                   </label>
                   <div className="relative">
-                    <User className="w-4 h-4 text-[#555555] absolute left-3 top-3" />
+                    <User className="w-4 h-4 text-[#3E4663] absolute left-3 top-3" />
                     <input
                       type="text"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g., Arjun Kumar"
-                      className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F5F6F5] border border-[#E2E8E2] focus:bg-white focus:border-[#0B6623] focus:outline-none text-sm"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F4F1EA] border border-[#D8D1C4] focus:bg-white focus:border-[#1E40B8] focus:outline-none text-sm"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#555555] uppercase mb-1.5">
+                  <label className="block text-xs font-bold text-[#3E4663] uppercase mb-1.5">
                     Mobile Number (WhatsApp) *
                   </label>
                   <div className="relative">
-                    <Phone className="w-4 h-4 text-[#555555] absolute left-3 top-3" />
+                    <Phone className="w-4 h-4 text-[#3E4663] absolute left-3 top-3" />
                     <input
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 98765 43210"
-                      className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F5F6F5] border border-[#E2E8E2] focus:bg-white focus:border-[#0B6623] focus:outline-none text-sm"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F4F1EA] border border-[#D8D1C4] focus:bg-white focus:border-[#1E40B8] focus:outline-none text-sm"
                     />
                   </div>
                 </div>
@@ -447,7 +447,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#555555] uppercase mb-1.5">
+                  <label className="block text-xs font-bold text-[#3E4663] uppercase mb-1.5">
                     Email (For Invoice)
                   </label>
                   <input
@@ -455,11 +455,11 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="arjun@example.com"
-                    className="w-full px-3 py-2.5 rounded-lg bg-[#F5F6F5] border border-[#E2E8E2] focus:bg-white focus:border-[#0B6623] focus:outline-none text-sm"
+                    className="w-full px-3 py-2.5 rounded-lg bg-[#F4F1EA] border border-[#D8D1C4] focus:bg-white focus:border-[#1E40B8] focus:outline-none text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#555555] uppercase mb-1.5">
+                  <label className="block text-xs font-bold text-[#3E4663] uppercase mb-1.5">
                     Flight / Train No. (Optional)
                   </label>
                   <input
@@ -467,30 +467,30 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     value={flightOrTrainNo}
                     onChange={(e) => setFlightOrTrainNo(e.target.value)}
                     placeholder="e.g., 6E-512 / 12674 Cheran Exp"
-                    className="w-full px-3 py-2.5 rounded-lg bg-[#F5F6F5] border border-[#E2E8E2] focus:bg-white focus:border-[#0B6623] focus:outline-none text-sm"
+                    className="w-full px-3 py-2.5 rounded-lg bg-[#F4F1EA] border border-[#D8D1C4] focus:bg-white focus:border-[#1E40B8] focus:outline-none text-sm"
                   />
                 </div>
               </div>
 
               <div>
                 <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <label className="block text-xs font-bold text-[#555555] uppercase">
+                  <label className="block text-xs font-bold text-[#3E4663] uppercase">
                     Exact Pickup Address / Landmark *
                   </label>
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => setMapPinOpen(true)}
-                      className="text-xs font-bold text-[#0A0A0A] hover:text-[#DC2626] flex items-center gap-1 cursor-pointer"
+                      className="text-xs font-bold text-[#9A6E08] hover:text-[#D99B1C] flex items-center gap-1 cursor-pointer"
                     >
-                      <MapPin className="w-3.5 h-3.5 text-[#DC2626]" />
+                      <MapPin className="w-3.5 h-3.5 text-[#D99B1C]" />
                       <span>Pin on Map</span>
                     </button>
                     <button
                       type="button"
                       onClick={handleUseCurrentGps}
                       disabled={isDetectingGps}
-                      className="text-xs font-bold text-[#DC2626] hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-60"
+                      className="text-xs font-bold text-[#9A6E08] hover:text-[#D99B1C] hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-60"
                     >
                       {isDetectingGps ? (
                         <>
@@ -499,7 +499,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                         </>
                       ) : (
                         <>
-                          <Navigation className="w-3.5 h-3.5" />
+                          <Navigation className="w-3.5 h-3.5 text-[#D99B1C]" />
                           <span>Use Current GPS</span>
                         </>
                       )}
@@ -507,19 +507,19 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   </div>
                 </div>
                 <div className="relative">
-                  <MapPin className="w-4 h-4 text-[#DC2626] absolute left-3 top-3" />
+                  <MapPin className="w-4 h-4 text-[#D99B1C] absolute left-3 top-3" />
                   <input
                     type="text"
                     value={pickupAddress}
                     onChange={(e) => setPickupAddress(e.target.value)}
                     placeholder="Door No, Street, Apartment or tap Use Current GPS"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F5F6F5] border border-[#E2E8E2] focus:bg-white focus:border-[#DC2626] focus:outline-none text-sm"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F4F1EA] border border-[#D8D1C4] focus:bg-white focus:border-[#1E40B8] focus:outline-none text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#555555] uppercase mb-1.5">
+                <label className="block text-xs font-bold text-[#3E4663] uppercase mb-1.5">
                   Special Instructions (Optional)
                 </label>
                 <textarea
@@ -527,7 +527,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="e.g., Prefer Tamil/English speaking driver, extra luggage stop..."
-                  className="w-full px-3 py-2 rounded-lg bg-[#F5F6F5] border border-[#E2E8E2] focus:bg-white focus:border-[#0B6623] focus:outline-none text-sm"
+                  className="w-full px-3 py-2 rounded-lg bg-[#F4F1EA] border border-[#D8D1C4] focus:bg-white focus:border-[#1E40B8] focus:outline-none text-sm"
                 />
               </div>
             </div>
@@ -536,26 +536,26 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           {/* STEP 3: PAYMENT MODE */}
           {step === 3 && (
             <div className="space-y-4">
-              <div className="bg-[#F5F6F5] rounded-xl p-4 border border-[#E2E8E2] space-y-2 text-sm">
-                <div className="flex justify-between text-[#555555]">
+              <div className="bg-[#F4F1EA] rounded-xl p-4 border border-[#D8D1C4] space-y-2 text-sm">
+                <div className="flex justify-between text-[#3E4663]">
                   <span>
                     Trip Fare ({cabCount > 1 ? `${cabCount} × ` : ''}{vehicle.name})
                   </span>
-                  <span className="font-semibold text-[#222222]">
+                  <span className="font-semibold text-[#0A0D1C]">
                     {formatINR(fare.totalFare * cabCount)}
                   </span>
                 </div>
                 {selectedAddons.map((a) => (
-                  <div key={a.id} className="flex justify-between text-[#555555]">
+                  <div key={a.id} className="flex justify-between text-[#3E4663]">
                     <span>{a.label}</span>
-                    <span className="font-semibold text-[#222222]">
+                    <span className="font-semibold text-[#0A0D1C]">
                       {formatINR(getAddonAmount(a))}
                     </span>
                   </div>
                 ))}
-                <div className="pt-2 border-t border-[#E2E8E2] flex justify-between font-display font-bold text-base text-[#222222]">
+                <div className="pt-2 border-t border-[#D8D1C4] flex justify-between font-display font-bold text-base text-[#0A0D1C]">
                   <span>Total Guaranteed Fare</span>
-                  <span className="text-[#0B6623]">{formatINR(grandTotal)}</span>
+                  <span className="text-[#1E40B8]">{formatINR(grandTotal)}</span>
                 </div>
               </div>
 
@@ -563,8 +563,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <label
                   className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer ${
                     paymentMode === 'reserve_zero'
-                      ? 'bg-[#F1F7F2] border-[#0B6623]'
-                      : 'bg-white border-[#E2E8E2]'
+                      ? 'bg-[#E8EFFC] border-[#1E40B8]'
+                      : 'bg-white border-[#D8D1C4]'
                   }`}
                 >
                   <input
@@ -572,16 +572,16 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     name="paymentMode"
                     checked={paymentMode === 'reserve_zero'}
                     onChange={() => setPaymentMode('reserve_zero')}
-                    className="mt-1 accent-[#0B6623]"
+                    className="mt-1 accent-[#1E40B8]"
                   />
                   <div className="flex-1">
-                    <div className="text-sm font-bold text-[#222222] flex items-center gap-2">
+                    <div className="text-sm font-bold text-[#0A0D1C] flex items-center gap-2">
                       <span>Reserve Now, Pay ₹0 Upfront</span>
-                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#0B6623] text-white">
+                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#F4B942] text-[#020A38]">
                         Recommended
                       </span>
                     </div>
-                    <p className="text-xs text-[#555555] mt-0.5">
+                    <p className="text-xs text-[#3E4663] mt-0.5">
                       Pay directly to chauffeur via UPI or cash after trip completion. Instant dispatch confirmation.
                     </p>
                   </div>
@@ -590,8 +590,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <label
                   className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer ${
                     paymentMode === 'advance_20'
-                      ? 'bg-[#F1F7F2] border-[#0B6623]'
-                      : 'bg-white border-[#E2E8E2]'
+                      ? 'bg-[#E8EFFC] border-[#1E40B8]'
+                      : 'bg-white border-[#D8D1C4]'
                   }`}
                 >
                   <input
@@ -599,14 +599,14 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     name="paymentMode"
                     checked={paymentMode === 'advance_20'}
                     onChange={() => setPaymentMode('advance_20')}
-                    className="mt-1 accent-[#0B6623]"
+                    className="mt-1 accent-[#1E40B8]"
                   />
                   <div className="flex-1">
-                    <div className="text-sm font-bold text-[#222222] flex items-center gap-2">
-                      <CreditCard className="w-4 h-4 text-[#0B6623]" />
+                    <div className="text-sm font-bold text-[#0A0D1C] flex items-center gap-2">
+                      <CreditCard className="w-4 h-4 text-[#1E40B8]" />
                       <span>Lock Fleet with 20% Advance ({formatINR(advanceAmount)})</span>
                     </div>
-                    <p className="text-xs text-[#555555] mt-0.5">
+                    <p className="text-xs text-[#3E4663] mt-0.5">
                       Priority chauffeur allocation for peak festival & weekend hill-station dispatches.
                     </p>
                   </div>
@@ -615,8 +615,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <label
                   className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer ${
                     paymentMode === 'whatsapp'
-                      ? 'bg-[#F1F7F2] border-[#0B6623]'
-                      : 'bg-white border-[#E2E8E2]'
+                      ? 'bg-[#E8EFFC] border-[#1E40B8]'
+                      : 'bg-white border-[#D8D1C4]'
                   }`}
                 >
                   <input
@@ -624,14 +624,14 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     name="paymentMode"
                     checked={paymentMode === 'whatsapp'}
                     onChange={() => setPaymentMode('whatsapp')}
-                    className="mt-1 accent-[#0B6623]"
+                    className="mt-1 accent-[#1E40B8]"
                   />
                   <div className="flex-1">
-                    <div className="text-sm font-bold text-[#222222] flex items-center gap-2">
-                      <MessageCircle className="w-4 h-4 text-[#0B6623]" />
+                    <div className="text-sm font-bold text-[#0A0D1C] flex items-center gap-2">
+                      <MessageCircle className="w-4 h-4 text-[#1E40B8]" />
                       <span>Confirm via WhatsApp Dispatch Desk</span>
                     </div>
-                    <p className="text-xs text-[#555555] mt-0.5">
+                    <p className="text-xs text-[#3E4663] mt-0.5">
                       Receive vehicle photos, driver license & live GPS link on WhatsApp.
                     </p>
                   </div>
@@ -643,39 +643,39 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           {/* STEP 4: CONFIRMATION TICKET */}
           {step === 4 && confirmedTicket && (
             <div className="text-center space-y-4 py-2">
-              <div className="w-14 h-14 rounded-full bg-[#F1F7F2] border border-[#CBE2D0] text-[#0B6623] flex items-center justify-center mx-auto">
+              <div className="w-14 h-14 rounded-full bg-[#E8EFFC] border border-[#C7D6F5] text-[#1E40B8] flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <div>
-                <div className="text-xs font-bold uppercase tracking-widest text-[#0B6623]">
+                <div className="text-xs font-bold uppercase tracking-widest text-[#1E40B8]">
                   Booking ID: {confirmedTicket.bookingId}
                 </div>
-                <h4 className="font-display font-bold text-xl text-[#222222] mt-1">
+                <h4 className="font-display font-bold text-xl text-[#0A0D1C] mt-1">
                   Thank you, {confirmedTicket.passenger.fullName}!
                 </h4>
-                <p className="text-xs sm:text-sm text-[#555555] mt-1">
+                <p className="text-xs sm:text-sm text-[#3E4663] mt-1">
                   Your {confirmedTicket.vehicle.name} ({confirmedTicket.vehicle.models}) is confirmed for{' '}
                   <strong>{confirmedTicket.search.pickupDate}</strong> at{' '}
                   <strong>{confirmedTicket.search.pickupTime}</strong>.
                 </p>
               </div>
 
-              <div className="bg-[#F5F6F5] rounded-xl p-4 border border-[#E2E8E2] text-left text-xs space-y-2">
+              <div className="bg-[#F4F1EA] rounded-xl p-4 border border-[#D8D1C4] text-left text-xs space-y-2">
                 <div className="flex justify-between">
-                  <span className="text-[#555555]">Route</span>
-                  <span className="font-semibold text-[#222222]">
+                  <span className="text-[#3E4663]">Route</span>
+                  <span className="font-semibold text-[#0A0D1C]">
                     {confirmedTicket.search.pickup} → {confirmedTicket.search.drop}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#555555]">Pickup Address</span>
-                  <span className="font-semibold text-[#222222]">
+                  <span className="text-[#3E4663]">Pickup Address</span>
+                  <span className="font-semibold text-[#0A0D1C]">
                     {confirmedTicket.passenger.pickupAddress}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#555555]">Total Guaranteed Fare</span>
-                  <span className="font-bold text-[#0B6623] text-sm">
+                  <span className="text-[#3E4663]">Total Guaranteed Fare</span>
+                  <span className="font-bold text-[#1E40B8] text-sm">
                     {formatINR(confirmedTicket.totalPayable)}
                   </span>
                 </div>
@@ -688,7 +688,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 py-3 px-4 rounded-xl border border-[#0B6623] text-[#0B6623] font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#F1F7F2]"
+                  className="flex-1 py-3 px-4 rounded-xl border border-[#1E40B8] text-[#1E40B8] font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#E8EFFC]"
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span>Send Ticket to WhatsApp</span>
@@ -696,7 +696,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <button
                   type="button"
                   onClick={handleResetAndClose}
-                  className="flex-1 py-3 px-4 rounded-xl bg-[#0B6623] hover:bg-[#084D1B] text-white font-semibold text-sm cursor-pointer"
+                  className="flex-1 py-3 px-4 rounded-xl bg-[#F4B942] hover:bg-[#E0A228] text-[#020A38] font-semibold text-sm cursor-pointer transition-colors"
                 >
                   Done
                 </button>
@@ -707,20 +707,20 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
         {/* Footer Actions */}
         {step < 4 && (
-          <div className="px-5 sm:px-6 py-4 bg-[#F5F6F5] border-t border-[#E2E8E2] flex items-center justify-between gap-3">
+          <div className="px-5 sm:px-6 py-4 bg-[#F4F1EA] border-t border-[#D8D1C4] flex items-center justify-between gap-3">
             <div>
               {step > 1 ? (
                 <button
                   type="button"
                   onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
-                  className="px-4 py-2.5 rounded-lg border border-[#E2E8E2] bg-white text-sm font-semibold text-[#222222] hover:bg-[#F1F7F2] flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2.5 rounded-lg border border-[#D8D1C4] bg-white text-sm font-semibold text-[#0A0D1C] hover:bg-[#E8EFFC] flex items-center gap-1.5 cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   <span>Back</span>
                 </button>
               ) : (
-                <div className="flex items-center gap-1.5 text-xs text-[#555555]">
-                  <ShieldCheck className="w-4 h-4 text-[#0B6623]" />
+                <div className="flex items-center gap-1.5 text-xs text-[#3E4663]">
+                  <ShieldCheck className="w-4 h-4 text-[#1E40B8]" />
                   <span>0% Surge • Verified Chauffeur</span>
                 </div>
               )}
@@ -728,8 +728,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
             <div className="flex items-center gap-4">
               <div className="text-right hidden sm:block">
-                <div className="text-[11px] text-[#555555]">Total Payable</div>
-                <div className="font-display font-bold text-lg text-[#0B6623]">
+                <div className="text-[11px] text-[#3E4663]">Total Payable</div>
+                <div className="font-display font-bold text-lg text-[#1E40B8]">
                   {formatINR(grandTotal)}
                 </div>
               </div>
@@ -738,7 +738,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="px-5 py-2.5 rounded-xl bg-[#DC2626] hover:bg-[#991B1B] text-white font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-[#F4B942] hover:bg-[#E0A228] text-[#020A38] font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <span>Continue</span>
                   <ArrowRight className="w-4 h-4" />
@@ -749,7 +749,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <button
                   type="button"
                   onClick={handleNextToPayment}
-                  className="px-5 py-2.5 rounded-xl bg-[#DC2626] hover:bg-[#991B1B] text-white font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-[#F4B942] hover:bg-[#E0A228] text-[#020A38] font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <span>Review & Pay</span>
                   <ArrowRight className="w-4 h-4" />
@@ -760,7 +760,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <button
                   type="button"
                   onClick={handleFinalize}
-                  className="px-5 py-2.5 rounded-xl bg-[#DC2626] hover:bg-[#991B1B] text-white font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-[#F4B942] hover:bg-[#E0A228] text-[#020A38] font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Confirm</span>

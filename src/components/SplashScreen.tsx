@@ -17,7 +17,6 @@ export const SplashScreen: React.FC = () => {
     if (!visible) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    // Unmount cleanly right after the 4.2s motion intro finishes
     const hideTimer = window.setTimeout(() => setVisible(false), 4300);
     return () => {
       document.body.style.overflow = prevOverflow;
@@ -33,49 +32,48 @@ export const SplashScreen: React.FC = () => {
       className="fixed inset-0 z-[60] flex items-center justify-center overflow-hidden animate-splash-overlay select-none"
       style={{
         background:
-          'radial-gradient(circle at 50% 48%, #EF4444 0%, #DC2626 52%, #B91C1C 100%)',
+          'radial-gradient(circle at 50% 48%, #1E40B8 0%, #04115C 52%, #020A38 100%)',
       }}
     >
-      {/* Pure-white circular iris blooming smoothly from behind the shrinking J */}
+      {/* Warm Bone circular iris blooming smoothly from behind the shrinking Crown-J */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-white animate-splash-iris"
+        className="pointer-events-none absolute inset-0 bg-[#ECE7DC] animate-splash-iris"
       />
 
-      {/* Subtle crimson expanding ring accent when J settles */}
+      {/* Subtle Glacier Blue expanding ring accent as Crown-J settles */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 w-28 h-28 sm:w-36 sm:h-36 rounded-full border-2 border-[#DC2626]/40 animate-splash-ring"
+        className="pointer-events-none absolute left-1/2 top-1/2 w-28 h-28 sm:w-36 sm:h-36 rounded-full border-2 border-[#1E40B8]/35 animate-splash-ring"
       />
 
-      {/* Center Lockup Stage — mathematically aligned on both mobile & desktop */}
-      <div className="splash-lockup relative z-10 flex items-center justify-center gap-3.5 sm:gap-[18px]">
-        {/* J-arrow emblem: starts full-screen in white on red, slowly shrinks, glides left, morphs to brand colors */}
-        <div className="relative w-[74px] h-[64px] sm:w-[96px] sm:h-[83px] shrink-0 animate-splash-mark-motion">
+      <div className="splash-v2-stage relative z-10 flex items-center justify-center w-full max-w-md px-6 h-40">
+        {/* Stage 1: Giant Warm Bone Crown-J fills Royal Cobalt screen, shrinks smoothly, turns Royal Cobalt */}
+        <div className="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 animate-splash-mark">
           <img
-            src="/splash-j-white.webp"
+            src="/symbol-j-bone-v2.svg"
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-contain animate-splash-white-mark"
+            className="absolute inset-0 w-full h-full object-contain animate-splash-bone-mark"
           />
           <img
-            src="/splash-j-brand.webp"
+            src="/symbol-j-royal-v2.svg"
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-contain animate-splash-brand-mark"
+            className="absolute inset-0 w-full h-full object-contain animate-splash-royal-mark"
           />
         </div>
 
-        {/* Wordmark mask-wipes smoothly outward beside the settled J-arrow */}
-        <div className="relative w-[174px] sm:w-[230px] shrink-0 flex flex-col justify-center">
+        {/* Stage 2: Crisp vector v2 wordmark lockup reveals cleanly at center */}
+        <div className="absolute flex flex-col items-center justify-center animate-splash-lockup">
           <img
-            src="/splash-wordmark-dark.webp"
+            src="/brand-logo-light-v2.svg"
             alt="Journey Car Rentals"
-            className="w-full h-auto object-contain animate-splash-wordmark-wipe"
+            className="h-20 sm:h-24 w-auto object-contain"
           />
           <div
             aria-hidden="true"
-            className="mt-1.5 h-[2px] w-full rounded-full bg-gradient-to-r from-[#DC2626] via-[#EF4444] to-transparent animate-splash-accent"
+            className="mt-1.5 h-[2px] w-44 sm:w-52 rounded-full bg-gradient-to-r from-transparent via-[#1E40B8] to-transparent animate-splash-accent"
           />
         </div>
       </div>

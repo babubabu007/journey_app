@@ -75,23 +75,23 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
   };
 
   return (
-    <section id="reviews" className="py-8 sm:py-12 bg-[#F8FAFC] border-b border-[#E2E8F0]">
+    <section id="reviews" className="py-8 sm:py-12 bg-[#F4F6FB] border-b border-[#E2E8F0]">
       <div className="max-w-5xl mx-auto px-3.5 sm:px-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5 sm:mb-6">
           <div className="min-w-0">
-            <span className="inline-block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#DC2626] mb-1">
+            <span className="inline-block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#1E40B8] mb-1">
               Trusted by Travellers
             </span>
             <div className="flex items-center flex-wrap gap-2.5">
-              <h2 className="font-display font-extrabold text-[18px] sm:text-[24px] text-[#111111] tracking-tight leading-tight">
+              <h2 className="font-display font-extrabold text-[18px] sm:text-[24px] text-[#0A0D1C] tracking-tight leading-tight">
                 Customer Reviews
               </h2>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] text-xs font-extrabold">
-                <Star className="w-3.5 h-3.5 fill-[#DC2626]" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF3FD] border border-[#C7D6F5] text-[#1E40B8] text-xs font-extrabold">
+                <Star className="w-3.5 h-3.5 fill-[#F4B942] text-[#F4B942]" />
                 {avgRating} • {reviews.length} Verified
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-[#525252] mt-1">
+            <p className="text-xs sm:text-sm text-[#3E4663] mt-1">
               Genuine feedback from passengers who completed their trip with us.
             </p>
           </div>
@@ -99,7 +99,7 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
           <button
             type="button"
             onClick={openReviewModal}
-            className="self-start sm:self-auto px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-[#DC2626] hover:bg-[#991B1B] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors shadow-xs"
+            className="self-start sm:self-auto px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-[#F4B942] hover:bg-[#E0A228] text-[#020A38] text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors shadow-xs"
           >
             <MessageSquarePlus className="w-4 h-4" />
             <span>Write Review</span>
@@ -119,7 +119,7 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
             return (
               <div
                 key={rev.id}
-                className="bg-white rounded-2xl border border-[#E5E5E5] hover:border-[#DC2626]/50 p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] transition-all flex flex-col justify-between gap-3.5"
+                className="bg-white rounded-2xl border border-[#D8D1C4] hover:border-[#04115C]/50 p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] transition-all flex flex-col justify-between gap-3.5"
               >
                 <div className="space-y-3">
                   {/* Top Row: Stars + Verified Badge */}
@@ -130,16 +130,16 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
                           key={i}
                           className={`w-4 h-4 ${
                             i < rev.rating
-                              ? 'fill-[#DC2626] text-[#DC2626]'
+                              ? 'fill-[#F4B942] text-[#F4B942]'
                               : 'text-slate-200'
                           }`}
                         />
                       ))}
-                      <span className="ml-1.5 text-xs font-extrabold text-[#111111]">
+                      <span className="ml-1.5 text-xs font-extrabold text-[#0A0D1C]">
                         {rev.rating}.0
                       </span>
                     </div>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEF2F2] text-[#DC2626] text-[10px] font-bold uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEF7E6] text-[#8F6507] border border-[#F4B942]/60 text-[10px] font-bold uppercase tracking-wider">
                       <CheckCircle2 className="w-3 h-3" />
                       Verified Ride
                     </span>
@@ -152,16 +152,16 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
                 </div>
 
                 {/* Bottom Row: Customer Identity + Route/Vehicle + Date */}
-                <div className="pt-3 border-t border-[#F0EFF4] flex items-center justify-between gap-2.5">
+                <div className="pt-3 border-t border-[#E5DFD2] flex items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-full bg-[#111111] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-[#0A0D1C] text-white text-xs font-bold flex items-center justify-center shrink-0">
                       {initials}
                     </div>
                     <div className="min-w-0">
-                      <div className="font-bold text-xs sm:text-[13px] text-[#111111] truncate">
+                      <div className="font-bold text-xs sm:text-[13px] text-[#0A0D1C] truncate">
                         {rev.customerName}
                       </div>
-                      <div className="text-[11px] font-medium text-[#525252] truncate">
+                      <div className="text-[11px] font-medium text-[#3E4663] truncate">
                         {rev.route} • {rev.vehicleName}
                       </div>
                     </div>
@@ -179,10 +179,10 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
       {/* Write Review Modal (Only for Completed Bookings) */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs sm:p-4">
-          <div className="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl border border-[#E2E8F0] shadow-2xl overflow-hidden">
-            <div className="px-4 py-3.5 bg-[#0A0A0A] text-white flex items-center justify-between">
+          <div className="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl border border-[#D8D1C4] shadow-2xl overflow-hidden">
+            <div className="px-4 py-3.5 bg-[#020A38] text-white flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#F87171]">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#C7D6F5]">
                   Verified Passengers Only
                 </span>
                 <h3 className="font-display font-bold text-base">Rate Your Completed Ride</h3>
@@ -199,17 +199,17 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
             <div className="p-4 sm:p-5">
               {completedUnreviewed.length === 0 ? (
                 <div className="text-center py-4 space-y-3">
-                  <p className="text-sm font-semibold text-[#0A0A0A]">
+                  <p className="text-sm font-semibold text-[#020A38]">
                     No completed rides eligible for review
                   </p>
-                  <p className="text-xs text-[#64748B] leading-relaxed">
+                  <p className="text-xs text-[#3E4663] leading-relaxed">
                     Only customers who have booked a cab and completed their trip can submit a review. Open <strong>My Trips</strong> to mark a booked ride as completed.
                   </p>
                   <div className="flex gap-2 pt-2">
                     <button
                       type="button"
                       onClick={() => setIsModalOpen(false)}
-                      className="flex-1 py-2.5 rounded-xl border border-[#E2E8F0] text-xs font-semibold text-[#0A0A0A] cursor-pointer"
+                      className="flex-1 py-2.5 rounded-xl border border-[#D8D1C4] text-xs font-semibold text-[#020A38] cursor-pointer"
                     >
                       Close
                     </button>
@@ -219,7 +219,7 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
                         setIsModalOpen(false);
                         onOpenTrips();
                       }}
-                      className="flex-1 py-2.5 rounded-xl bg-[#DC2626] text-white text-xs font-semibold cursor-pointer"
+                      className="flex-1 py-2.5 rounded-xl bg-[#F4B942] hover:bg-[#E0A228] text-[#020A38] text-xs font-semibold cursor-pointer"
                     >
                       Open My Trips
                     </button>
@@ -234,13 +234,13 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
                   )}
 
                   <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1">
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#3E4663] mb-1">
                       Select Completed Trip
                     </label>
                     <select
                       value={selectedBookingId}
                       onChange={(e) => setSelectedBookingId(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-semibold text-[#0A0A0A] focus:outline-none focus:border-[#DC2626]"
+                      className="w-full px-3 py-2 rounded-xl bg-[#F4F1EA] border border-[#D8D1C4] text-xs font-semibold text-[#020A38] focus:outline-none focus:border-[#04115C]"
                     >
                       {completedUnreviewed.map((b) => (
                         <option key={b.bookingId} value={b.bookingId}>
@@ -251,7 +251,7 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1.5">
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#3E4663] mb-1.5">
                       Your Rating
                     </label>
                     <div className="flex items-center gap-2">
@@ -265,7 +265,7 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
                           <Star
                             className={`w-6 h-6 ${
                               star <= rating
-                                ? 'fill-[#DC2626] text-[#DC2626]'
+                                ? 'fill-[#F4B942] text-[#F4B942]'
                                 : 'text-slate-300'
                             }`}
                           />
@@ -275,7 +275,7 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1">
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#3E4663] mb-1">
                       Ride Experience
                     </label>
                     <textarea
@@ -283,13 +283,13 @@ export const CustomerReviewsSection: React.FC<CustomerReviewsSectionProps> = ({
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
                       placeholder="How was the chauffeur, car cleanliness, and punctuality?"
-                      className="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs sm:text-sm text-[#0A0A0A] focus:outline-none focus:border-[#DC2626]"
+                      className="w-full px-3 py-2 rounded-xl bg-[#F4F1EA] border border-[#D8D1C4] text-xs sm:text-sm text-[#020A38] focus:outline-none focus:border-[#04115C]"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full py-2.5 rounded-xl bg-[#DC2626] hover:bg-[#991B1B] text-white font-semibold text-sm cursor-pointer transition-colors"
+                    className="w-full py-2.5 rounded-xl bg-[#F4B942] hover:bg-[#E0A228] text-[#020A38] font-semibold text-sm cursor-pointer transition-colors"
                   >
                     Submit Verified Review
                   </button>

@@ -1,12 +1,13 @@
-const CACHE_NAME = 'journey-cabs-v5';
+const CACHE_NAME = 'journey-cabs-v6';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/brand-logo.webp',
-  '/app-icon.webp',
-  '/splash-j-white.webp',
-  '/splash-j-brand.webp',
-  '/splash-wordmark-dark.webp',
+  '/brand-logo-v2.svg',
+  '/brand-logo-light-v2.svg',
+  '/symbol-j-bone-v2.svg',
+  '/symbol-j-royal-v2.svg',
+  '/app-icon-v2.svg',
+  '/hero-ghat-v2.webp',
   '/manifest.webmanifest',
 ];
 

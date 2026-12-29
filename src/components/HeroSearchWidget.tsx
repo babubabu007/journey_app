@@ -258,18 +258,18 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
     <section
       id="search-cabs"
       className="relative bg-cover bg-center pt-5 pb-11 sm:pt-8 sm:pb-14"
-      style={{ backgroundImage: "url('/hero-car.jpg')" }}
+      style={{ backgroundImage: "url('/hero-ghat-v2.webp')" }}
     >
-      {/* Lighter Soft Grey Overlay so car image is clearly visible */}
+      {/* Soft Royal Cobalt editorial scrim letting ghat road shine through into Warm Bone */}
       <div
-        className="absolute inset-0 bg-gradient-to-b from-[#F5F5F5]/65 via-[#E5E5E5]/35 to-[#E5E5E5]/55"
+        className="absolute inset-0 bg-gradient-to-b from-[#020A38]/70 via-[#04115C]/40 to-white"
         aria-hidden="true"
       />
 
       <div className="relative z-10 max-w-6xl mx-auto px-3.5 sm:px-6">
         {/* Top Tagline Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-[#0A0A0A]">
-          <h1 className="text-[16px] sm:text-[22px] font-black tracking-tight drop-shadow-[0_1px_2px_rgba(255,255,255,0.85)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-[#ECE7DC]">
+          <h1 className="text-[17px] sm:text-[24px] font-bold font-display tracking-tight drop-shadow-[0_2px_8px_rgba(2,10,56,0.65)]">
             Online Cab Booking — South India
           </h1>
           {search.tripType !== 'hourly' && search.pickup.trim() && search.drop.trim() && (
@@ -277,7 +277,7 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
               href={mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[12px] font-bold text-[#DC2626] bg-white/85 px-2.5 py-0.5 rounded-full hover:underline flex items-center gap-1 shadow-xs"
+              className="text-[12px] font-bold text-[#9A6E08] bg-white/95 ring-1 ring-[#F4B942]/60 px-2.5 py-0.5 rounded-full hover:underline flex items-center gap-1 shadow-xs"
             >
               <span>
                 {isCalculatingDistance
@@ -317,8 +317,8 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                     disabledForSameCity
                       ? 'text-neutral-300 cursor-not-allowed'
                       : active
-                      ? 'bg-[#FEF2F2] text-[#DC2626] font-black cursor-pointer'
-                      : 'text-[#4A4A4A] font-bold hover:text-black cursor-pointer'
+                      ? 'bg-[#FEF7E6] text-[#8F6507] font-black cursor-pointer ring-1 ring-[#F4B942]/60'
+                      : 'text-[#3E4663] font-bold hover:text-black cursor-pointer'
                   }`}
                 >
                   <span
@@ -326,11 +326,11 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                       disabledForSameCity
                         ? 'border-neutral-300'
                         : active
-                        ? 'border-[#DC2626]'
+                        ? 'border-[#F4B942]'
                         : 'border-[#9B9B9B]'
                     }`}
                   >
-                    {active && <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#DC2626]" />}
+                    {active && <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#F4B942]" />}
                   </span>
                   <span>{tab.label}</span>
                 </button>
@@ -339,24 +339,24 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
           </div>
 
           {sameCityDetected && (
-            <div className="mb-2.5 px-3 py-1.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[11px] sm:text-[12px] font-bold text-[#991B1B]">
+            <div className="mb-2.5 px-3 py-1.5 rounded-lg bg-[#C7D6F5]/40 border border-[#C7D6F5] text-[11px] sm:text-[12px] font-bold text-[#020A38]">
               Within-city route detected ({search.pickup.split(',')[0]}). Only Local Hourly Rentals apply for within-city rides.
             </div>
           )}
 
           {airportToAirportBlocked && (
-            <div className="mb-2.5 px-3 py-1.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[11px] sm:text-[12px] font-bold text-[#991B1B]">
+            <div className="mb-2.5 px-3 py-1.5 rounded-lg bg-[#C7D6F5]/40 border border-[#C7D6F5] text-[11px] sm:text-[12px] font-bold text-[#020A38]">
               Airport-to-Airport transfers (e.g., Chennai Airport to Bengaluru Airport) are not provided. Please select a city/hub as Pickup or switch to Outstation.
             </div>
           )}
 
           {/* MakeMyTrip Unified Bordered Cell Grid */}
-          <div className="border border-[#E7E7E7] rounded-[8px] grid grid-cols-2 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-[#E7E7E7] relative">
+          <div className="border border-[#D8D1C4] rounded-[8px] grid grid-cols-2 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-[#D8D1C4] relative">
             {/* FROM CELL */}
             <div className={`col-span-2 ${search.tripType === 'hourly' ? 'md:col-span-5' : 'md:col-span-3'} relative`}>
-              <div className="px-3 py-2 sm:px-4 sm:py-3 hover:bg-[#FEF2F2]/40 transition-colors h-full">
+              <div className="px-3 py-2 sm:px-4 sm:py-3 hover:bg-[#EEF3FD]/40 transition-colors h-full">
                 <div className="flex items-center justify-between gap-2 mb-0.5">
-                  <span className="text-[11px] sm:text-[12px] font-bold text-[#4A4A4A] uppercase tracking-wide">
+                  <span className="text-[11px] sm:text-[12px] font-bold text-[#3E4663] uppercase tracking-wide">
                     From
                   </span>
                   <div className="flex items-center gap-2">
@@ -366,15 +366,15 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                         setActivePopover(null);
                         setMapPinTarget('pickup');
                       }}
-                      className="text-[11px] font-bold text-[#0A0A0A] hover:text-[#DC2626] flex items-center gap-0.5 cursor-pointer"
+                      className="text-[11px] font-bold text-[#D99B1C] hover:text-[#8F6507] flex items-center gap-0.5 cursor-pointer"
                     >
-                      <MapPin className="w-2.5 h-2.5 text-[#DC2626]" />
+                      <MapPin className="w-2.5 h-2.5 text-[#D99B1C]" />
                       <span>Pin Map</span>
                     </button>
                     <button
                       type="button"
                       onClick={openGpsPopup}
-                      className="text-[11px] font-bold text-[#DC2626] hover:underline flex items-center gap-0.5 cursor-pointer"
+                      className="text-[11px] font-bold text-[#D99B1C] hover:text-[#8F6507] hover:underline flex items-center gap-0.5 cursor-pointer"
                     >
                       <Navigation className="w-2.5 h-2.5" />
                       <span>Use GPS</span>
@@ -393,43 +393,43 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                   placeholder="Enter city"
                   className="w-full bg-transparent text-[16px] sm:text-[22px] font-black text-black leading-tight focus:outline-none truncate"
                 />
-                <div className="text-[11px] sm:text-[12px] font-normal text-[#4A4A4A] truncate mt-0.5">
+                <div className="text-[11px] sm:text-[12px] font-normal text-[#3E4663] truncate mt-0.5">
                   {pickupSub}
                 </div>
               </div>
 
               {activePopover === 'pickup' && (
-                <div className="absolute left-0 right-0 sm:w-80 top-full mt-1 z-30 bg-white rounded-lg border border-[#E7E7E7] shadow-2xl max-h-64 overflow-y-auto">
+                <div className="absolute left-0 right-0 sm:w-80 top-full mt-1 z-30 bg-white rounded-lg border border-[#D8D1C4] shadow-2xl max-h-64 overflow-y-auto">
                   {isSearchingPlaces && suggestions.length === 0 ? (
-                    <div className="px-3.5 py-3 text-[12px] text-[#4A4A4A]">Searching places...</div>
+                    <div className="px-3.5 py-3 text-[12px] text-[#3E4663]">Searching places...</div>
                   ) : suggestions.length > 0 ? (
                     suggestions.map((item) => (
                       <button
                         key={item.id}
                         type="button"
                         onClick={() => handleSelectSuggestion('pickup', item)}
-                        className="w-full px-3.5 py-2.5 text-left hover:bg-[#FEF2F2] flex items-center justify-between gap-2 border-b border-[#F2F2F2] last:border-none cursor-pointer"
+                        className="w-full px-3.5 py-2.5 text-left hover:bg-[#EEF3FD] flex items-center justify-between gap-2 border-b border-[#ECE7DC] last:border-none cursor-pointer"
                       >
                         <div className="flex items-center gap-2 min-w-0">
-                          <MapPin className="w-3.5 h-3.5 text-[#DC2626] shrink-0" />
+                          <MapPin className="w-3.5 h-3.5 text-[#D99B1C] shrink-0" />
                           <div className="min-w-0">
                             <div className="text-[13px] font-bold text-black truncate">
                               {item.label}
                             </div>
-                            <div className="text-[11px] text-[#4A4A4A] truncate">
+                            <div className="text-[11px] text-[#3E4663] truncate">
                               {item.subLabel}
                             </div>
                           </div>
                         </div>
                         {item.isMetro && (
-                          <span className="text-[10px] font-bold text-[#DC2626] shrink-0">
+                          <span className="text-[10px] font-bold text-[#D99B1C] shrink-0">
                             Metro
                           </span>
                         )}
                       </button>
                     ))
                   ) : (
-                    <div className="px-3.5 py-3 text-[12px] text-[#4A4A4A]">
+                    <div className="px-3.5 py-3 text-[12px] text-[#3E4663]">
                       No matching places found
                     </div>
                   )}
@@ -444,14 +444,14 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                   type="button"
                   onClick={handleSwap}
                   aria-label="Swap pickup and drop"
-                  className="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white border border-[#E7E7E7] shadow-md text-[#DC2626] items-center justify-center hover:scale-105 transition-transform cursor-pointer"
+                  className="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white border border-[#D8D1C4] shadow-md text-[#D99B1C] hover:border-[#F4B942] hover:bg-[#FEF7E6] items-center justify-center hover:scale-105 transition-transform cursor-pointer"
                 >
                   <ArrowLeftRight className="w-3.5 h-3.5" />
                 </button>
 
-                <div className="px-3 py-2 sm:px-5 sm:py-3 hover:bg-[#FEF2F2]/40 transition-colors h-full">
+                <div className="px-3 py-2 sm:px-5 sm:py-3 hover:bg-[#EEF3FD]/40 transition-colors h-full">
                   <div className="flex items-center justify-between mb-0.5">
-                    <span className="text-[11px] sm:text-[12px] font-bold text-[#4A4A4A] uppercase tracking-wide">
+                    <span className="text-[11px] sm:text-[12px] font-bold text-[#3E4663] uppercase tracking-wide">
                       To
                     </span>
                     <div className="flex items-center gap-2">
@@ -462,16 +462,16 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                             setActivePopover(null);
                             setMapPinTarget('drop');
                           }}
-                          className="text-[11px] font-bold text-[#0A0A0A] hover:text-[#DC2626] flex items-center gap-0.5 cursor-pointer"
+                          className="text-[11px] font-bold text-[#D99B1C] hover:text-[#8F6507] flex items-center gap-0.5 cursor-pointer"
                         >
-                          <MapPin className="w-2.5 h-2.5 text-[#DC2626]" />
+                          <MapPin className="w-2.5 h-2.5 text-[#D99B1C]" />
                           <span>Pin Map</span>
                         </button>
                       )}
                       <button
                         type="button"
                         onClick={handleSwap}
-                        className="md:hidden text-[11px] font-bold text-[#DC2626] flex items-center gap-0.5 cursor-pointer"
+                        className="md:hidden text-[11px] font-bold text-[#D99B1C] hover:text-[#8F6507] flex items-center gap-0.5 cursor-pointer"
                       >
                         <ArrowLeftRight className="w-3 h-3" />
                         <span>Swap</span>
@@ -490,43 +490,43 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                     placeholder="Enter destination"
                     className="w-full bg-transparent text-[16px] sm:text-[22px] font-black text-black leading-tight focus:outline-none truncate"
                   />
-                  <div className="text-[11px] sm:text-[12px] font-normal text-[#4A4A4A] truncate mt-0.5">
+                  <div className="text-[11px] sm:text-[12px] font-normal text-[#3E4663] truncate mt-0.5">
                     {dropSub}
                   </div>
                 </div>
 
                 {activePopover === 'drop' && (
-                  <div className="absolute left-0 right-0 sm:w-80 top-full mt-1 z-30 bg-white rounded-lg border border-[#E7E7E7] shadow-2xl max-h-64 overflow-y-auto">
+                  <div className="absolute left-0 right-0 sm:w-80 top-full mt-1 z-30 bg-white rounded-lg border border-[#D8D1C4] shadow-2xl max-h-64 overflow-y-auto">
                     {isSearchingPlaces && suggestions.length === 0 ? (
-                      <div className="px-3.5 py-3 text-[12px] text-[#4A4A4A]">Searching places...</div>
+                      <div className="px-3.5 py-3 text-[12px] text-[#3E4663]">Searching places...</div>
                     ) : suggestions.length > 0 ? (
                       suggestions.map((item) => (
                         <button
                           key={item.id}
                           type="button"
                           onClick={() => handleSelectSuggestion('drop', item)}
-                          className="w-full px-3.5 py-2.5 text-left hover:bg-[#FEF2F2] flex items-center justify-between gap-2 border-b border-[#F2F2F2] last:border-none cursor-pointer"
+                          className="w-full px-3.5 py-2.5 text-left hover:bg-[#EEF3FD] flex items-center justify-between gap-2 border-b border-[#ECE7DC] last:border-none cursor-pointer"
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <MapPin className="w-3.5 h-3.5 text-[#DC2626] shrink-0" />
+                            <MapPin className="w-3.5 h-3.5 text-[#D99B1C] shrink-0" />
                             <div className="min-w-0">
                               <div className="text-[13px] font-bold text-black truncate">
                                 {item.label}
                               </div>
-                              <div className="text-[11px] text-[#4A4A4A] truncate">
+                              <div className="text-[11px] text-[#3E4663] truncate">
                                 {item.subLabel}
                               </div>
                             </div>
                           </div>
                           {item.isMetro && (
-                            <span className="text-[10px] font-bold text-[#DC2626] shrink-0">
+                            <span className="text-[10px] font-bold text-[#D99B1C] shrink-0">
                               Metro
                             </span>
                           )}
                         </button>
                       ))
                     ) : (
-                      <div className="px-3.5 py-3 text-[12px] text-[#4A4A4A]">
+                      <div className="px-3.5 py-3 text-[12px] text-[#3E4663]">
                         No matching places found
                       </div>
                     )}
@@ -536,17 +536,17 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
             )}
 
             {/* DEPARTURE DATE CELL (Custom Themed Calendar) */}
-            <div className={`col-span-1 ${search.tripType === 'hourly' ? 'md:col-span-3' : 'md:col-span-2'} relative border-r md:border-r-0 border-[#E7E7E7]`}>
+            <div className={`col-span-1 ${search.tripType === 'hourly' ? 'md:col-span-3' : 'md:col-span-2'} relative border-r md:border-r-0 border-[#D8D1C4]`}>
               <button
                 type="button"
                 onClick={() =>
                   setActivePopover(activePopover === 'departure' ? null : 'departure')
                 }
-                className="w-full h-full text-left px-3 py-2 sm:px-4 sm:py-3 hover:bg-[#FEF2F2]/40 transition-colors cursor-pointer"
+                className="w-full h-full text-left px-3 py-2 sm:px-4 sm:py-3 hover:bg-[#EEF3FD]/40 transition-colors cursor-pointer"
               >
-                <div className="flex items-center gap-1 text-[11px] sm:text-[12px] font-bold text-[#4A4A4A] uppercase tracking-wide mb-0.5">
+                <div className="flex items-center gap-1 text-[11px] sm:text-[12px] font-bold text-[#3E4663] uppercase tracking-wide mb-0.5">
                   <span>Departure</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#DC2626]" />
+                  <ChevronDown className="w-3.5 h-3.5 text-[#D99B1C]" />
                 </div>
                 <div className="flex items-baseline gap-1 leading-tight">
                   <span className="text-[17px] sm:text-[22px] font-black text-black">
@@ -556,7 +556,7 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                     {pickupFmt.monthYear}
                   </span>
                 </div>
-                <div className="text-[11px] text-[#4A4A4A] mt-0.5">{pickupFmt.weekday}</div>
+                <div className="text-[11px] text-[#3E4663] mt-0.5">{pickupFmt.weekday}</div>
               </button>
 
               {activePopover === 'departure' && (
@@ -587,11 +587,11 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                   onClick={() =>
                     setActivePopover(activePopover === 'return' ? null : 'return')
                   }
-                  className="w-full h-full text-left px-3 py-2 sm:px-4 sm:py-3 hover:bg-[#FEF2F2]/40 transition-colors cursor-pointer"
+                  className="w-full h-full text-left px-3 py-2 sm:px-4 sm:py-3 hover:bg-[#EEF3FD]/40 transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center gap-1 text-[11px] sm:text-[12px] font-bold text-[#4A4A4A] uppercase tracking-wide mb-0.5">
+                  <div className="flex items-center gap-1 text-[11px] sm:text-[12px] font-bold text-[#3E4663] uppercase tracking-wide mb-0.5">
                     <span>Return</span>
-                    <ChevronDown className="w-3.5 h-3.5 text-[#DC2626]" />
+                    <ChevronDown className="w-3.5 h-3.5 text-[#D99B1C]" />
                   </div>
                   <div className="flex items-baseline gap-1 leading-tight">
                     <span className="text-[17px] sm:text-[22px] font-black text-black">
@@ -601,7 +601,7 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                       {returnFmt.monthYear}
                     </span>
                   </div>
-                  <div className="text-[11px] text-[#4A4A4A] mt-0.5">{returnFmt.weekday}</div>
+                  <div className="text-[11px] text-[#3E4663] mt-0.5">{returnFmt.weekday}</div>
                 </button>
 
                 {activePopover === 'return' && (
@@ -625,16 +625,16 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                   onClick={() =>
                     setActivePopover(activePopover === 'package' ? null : 'package')
                   }
-                  className="w-full h-full text-left px-3 py-2 sm:px-4 sm:py-3 hover:bg-[#FEF2F2]/40 transition-colors cursor-pointer"
+                  className="w-full h-full text-left px-3 py-2 sm:px-4 sm:py-3 hover:bg-[#EEF3FD]/40 transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center gap-1 text-[11px] sm:text-[12px] font-bold text-[#4A4A4A] uppercase tracking-wide mb-0.5">
+                  <div className="flex items-center gap-1 text-[11px] sm:text-[12px] font-bold text-[#3E4663] uppercase tracking-wide mb-0.5">
                     <span>Package</span>
-                    <ChevronDown className="w-3.5 h-3.5 text-[#DC2626]" />
+                    <ChevronDown className="w-3.5 h-3.5 text-[#D99B1C]" />
                   </div>
                   <div className="text-[16px] sm:text-[21px] font-black text-black leading-tight truncate">
                     {currentHourly.label}
                   </div>
-                  <div className="text-[11px] text-[#4A4A4A] mt-0.5 truncate">
+                  <div className="text-[11px] text-[#3E4663] mt-0.5 truncate">
                     {currentHourly.sub}
                   </div>
                 </button>
@@ -659,16 +659,16 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                   onClick={() =>
                     setActivePopover(activePopover === 'guests' ? null : 'guests')
                   }
-                  className="w-full h-full text-left px-3 py-2 sm:px-4 sm:py-3 hover:bg-[#FEF2F2]/40 transition-colors cursor-pointer"
+                  className="w-full h-full text-left px-3 py-2 sm:px-4 sm:py-3 hover:bg-[#EEF3FD]/40 transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center gap-1 text-[11px] sm:text-[12px] font-bold text-[#4A4A4A] uppercase tracking-wide mb-0.5">
+                  <div className="flex items-center gap-1 text-[11px] sm:text-[12px] font-bold text-[#3E4663] uppercase tracking-wide mb-0.5">
                     <span>Guests</span>
-                    <ChevronDown className="w-3.5 h-3.5 text-[#DC2626]" />
+                    <ChevronDown className="w-3.5 h-3.5 text-[#D99B1C]" />
                   </div>
                   <div className="text-[16px] sm:text-[21px] font-black text-black leading-tight truncate">
                     {search.passengers} {search.passengers === 1 ? 'Guest' : 'Guests'}
                   </div>
-                  <div className="text-[11px] text-[#4A4A4A] mt-0.5 truncate">AC Chauffeur</div>
+                  <div className="text-[11px] text-[#3E4663] mt-0.5 truncate">AC Chauffeur</div>
                 </button>
 
                 {activePopover === 'guests' && (
@@ -689,16 +689,16 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
               <button
                 type="button"
                 onClick={() => setActivePopover(activePopover === 'time' ? null : 'time')}
-                className="w-full h-full text-left px-3 py-2 sm:px-4 sm:py-3 hover:bg-[#FEF2F2]/40 transition-colors cursor-pointer"
+                className="w-full h-full text-left px-3 py-2 sm:px-4 sm:py-3 hover:bg-[#EEF3FD]/40 transition-colors cursor-pointer"
               >
-                <div className="flex items-center gap-1 text-[11px] sm:text-[12px] font-bold text-[#4A4A4A] uppercase tracking-wide mb-0.5">
+                <div className="flex items-center gap-1 text-[11px] sm:text-[12px] font-bold text-[#3E4663] uppercase tracking-wide mb-0.5">
                   <span>Pickup-Time</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#DC2626]" />
+                  <ChevronDown className="w-3.5 h-3.5 text-[#D99B1C]" />
                 </div>
                 <div className="text-[16px] sm:text-[21px] font-black text-black leading-tight">
                   {search.pickupTime}
                 </div>
-                <div className="text-[11px] text-[#4A4A4A] mt-0.5">IST (24/7 Dispatch)</div>
+                <div className="text-[11px] text-[#3E4663] mt-0.5">IST (24/7 Dispatch)</div>
               </button>
 
               {activePopover === 'time' && (
@@ -718,9 +718,9 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
 
           {/* Round-Trip Stops (Up to 3 stops, only for Round-Trip) */}
           {search.tripType === 'roundtrip' && (
-            <div className="mt-3 pt-2.5 border-t border-[#F2F2F2]">
+            <div className="mt-3 pt-2.5 border-t border-[#ECE7DC]">
               <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#4A4A4A]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#3E4663]">
                   Round-Trip Stops ({(search.stops ?? []).length}/3)
                 </span>
                 {(search.stops ?? []).length < 3 && (
@@ -732,7 +732,7 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                         stops: [...(search.stops ?? []), ''],
                       })
                     }
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FEF2F2] hover:bg-[#DC2626] text-[#DC2626] hover:text-white text-[11px] font-bold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEF3FD] hover:bg-[#04115C] text-[#04115C] hover:text-white text-[11px] font-bold transition-colors cursor-pointer"
                   >
                     <Plus className="w-3 h-3" />
                     <span>Add Stop</span>
@@ -746,8 +746,8 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                     const popKey = `stop-${idx}` as ActivePopover;
                     return (
                       <div key={idx} className="relative">
-                        <div className="flex items-center gap-1.5 rounded-lg border border-[#E7E7E7] focus-within:border-[#DC2626] bg-[#FAFAFA] px-2.5 py-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-[#DC2626] shrink-0" />
+                        <div className="flex items-center gap-1.5 rounded-lg border border-[#D8D1C4] focus-within:border-[#04115C] bg-[#F8F6F1] px-2.5 py-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-[#D99B1C] shrink-0" />
                           <input
                             type="text"
                             value={stopVal}
@@ -769,16 +769,16 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                               onChangeSearch({ ...search, stops: nextStops });
                               setActivePopover(null);
                             }}
-                            className="text-[#737373] hover:text-[#DC2626] cursor-pointer shrink-0"
+                            className="text-[#737373] hover:text-[#1E40B8] cursor-pointer shrink-0"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
                         </div>
 
                         {activePopover === popKey && (
-                          <div className="absolute left-0 right-0 top-full mt-1 z-30 bg-white rounded-lg border border-[#E7E7E7] shadow-2xl max-h-56 overflow-y-auto">
+                          <div className="absolute left-0 right-0 top-full mt-1 z-30 bg-white rounded-lg border border-[#D8D1C4] shadow-2xl max-h-56 overflow-y-auto">
                             {isSearchingPlaces && suggestions.length === 0 ? (
-                              <div className="px-3 py-2.5 text-[12px] text-[#4A4A4A]">
+                              <div className="px-3 py-2.5 text-[12px] text-[#3E4663]">
                                 Searching places...
                               </div>
                             ) : suggestions.length > 0 ? (
@@ -793,21 +793,21 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                                     onChangeSearch({ ...search, stops: nextStops });
                                     setActivePopover(null);
                                   }}
-                                  className="w-full px-3 py-2 text-left hover:bg-[#FEF2F2] flex items-center gap-2 border-b border-[#F2F2F2] last:border-none cursor-pointer"
+                                  className="w-full px-3 py-2 text-left hover:bg-[#EEF3FD] flex items-center gap-2 border-b border-[#ECE7DC] last:border-none cursor-pointer"
                                 >
-                                  <MapPin className="w-3.5 h-3.5 text-[#DC2626] shrink-0" />
+                                  <MapPin className="w-3.5 h-3.5 text-[#D99B1C] shrink-0" />
                                   <div className="min-w-0">
                                     <div className="text-[12px] font-bold text-black truncate">
                                       {item.label}
                                     </div>
-                                    <div className="text-[10px] text-[#4A4A4A] truncate">
+                                    <div className="text-[10px] text-[#3E4663] truncate">
                                       {item.subLabel}
                                     </div>
                                   </div>
                                 </button>
                               ))
                             ) : (
-                              <div className="px-3 py-2.5 text-[12px] text-[#4A4A4A]">
+                              <div className="px-3 py-2.5 text-[12px] text-[#3E4663]">
                                 No matching places found
                               </div>
                             )}
@@ -822,14 +822,14 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
           )}
 
           {interstateStates.length > 0 && (
-            <div className="mt-2.5 px-3 py-1.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[11px] font-bold text-[#991B1B]">
+            <div className="mt-2.5 px-3 py-1.5 rounded-lg bg-[#C7D6F5]/40 border border-[#C7D6F5] text-[11px] font-bold text-[#020A38]">
               Interstate Permit ({interstateStates.join(', ')}): +₹{interstateStates.length * 499} (₹499 per non-TN state)
             </div>
           )}
 
           {/* Quick Route Shortcuts */}
           <div className="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[12px]">
-            <span className="text-[#4A4A4A] font-bold shrink-0">Trending:</span>
+            <span className="text-[#3E4663] font-bold shrink-0">Trending:</span>
             {[
               { label: 'Chennai → Chidambaram', from: 'Chennai Central / Guindy, TN', to: 'Chidambaram, Tamil Nadu' },
               { label: 'Coimbatore → Ooty', from: 'Coimbatore Junction, TN', to: 'Ooty (Udhagamandalam), TN' },
@@ -846,18 +846,18 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                     drop: qr.to,
                   })
                 }
-                className="px-2.5 py-1 rounded-full bg-[#F2F2F2] hover:bg-[#FEF2F2] text-[#4A4A4A] hover:text-[#DC2626] font-bold whitespace-nowrap cursor-pointer transition-colors"
+                className="px-2.5 py-1 rounded-full bg-[#ECE7DC] hover:bg-[#F4B942]/18 text-[#3E4663] hover:text-[#8F6507] border border-transparent hover:border-[#F4B942]/60 font-bold whitespace-nowrap cursor-pointer transition-colors"
               >
                 {qr.label}
               </button>
             ))}
           </div>
 
-          {/* MakeMyTrip Signature Overlapping Centered Pill CTA */}
+          {/* Signature Overlapping Centered Pill CTA */}
           <button
             type="button"
             onClick={onSubmitSearch}
-            className="absolute left-1/2 -translate-x-1/2 -bottom-4.5 sm:-bottom-6 px-10 sm:px-16 py-2 sm:py-3 rounded-full bg-gradient-to-r from-[#EF4444] via-[#DC2626] to-[#991B1B] hover:from-[#DC2626] hover:to-[#7F1D1D] text-white text-[15px] sm:text-[22px] font-black uppercase tracking-wider shadow-lg shadow-red-900/30 cursor-pointer transition-all active:scale-95"
+            className="absolute left-1/2 -translate-x-1/2 -bottom-4.5 sm:-bottom-6 px-10 sm:px-16 py-2 sm:py-3 rounded-full bg-gradient-to-r from-[#F4B942] via-[#F0AD2E] to-[#D99B1C] hover:from-[#E5A72C] hover:to-[#C78C14] text-[#020A38] text-[15px] sm:text-[22px] font-black uppercase tracking-wider shadow-lg shadow-[#F4B942]/35 cursor-pointer transition-all active:scale-95"
           >
             SEARCH
           </button>
@@ -867,10 +867,10 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
       {/* Turn On Location / GPS Detection Popup */}
       {gpsModalOpen && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs sm:p-4">
-          <div className="bg-white text-black w-full max-w-sm rounded-t-2xl sm:rounded-2xl border border-[#E7E7E7] shadow-2xl overflow-hidden">
-            <div className="px-4 py-3 bg-[#0A0A0A] text-white flex items-center justify-between">
+          <div className="bg-white text-black w-full max-w-sm rounded-t-2xl sm:rounded-2xl border border-[#D8D1C4] shadow-2xl overflow-hidden">
+            <div className="px-4 py-3 bg-[#020A38] text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Navigation className="w-4 h-4 text-[#F87171]" />
+                <Navigation className="w-4 h-4 text-[#C7D6F5]" />
                 <span className="font-bold text-[14px]">Current Location</span>
               </div>
               <button
@@ -886,14 +886,14 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
             <div className="p-5 text-center space-y-4">
               {gpsStatus === 'detecting' ? (
                 <>
-                  <div className="w-12 h-12 rounded-full bg-[#FEF2F2] text-[#DC2626] flex items-center justify-center mx-auto">
+                  <div className="w-12 h-12 rounded-full bg-[#EEF3FD] text-[#04115C] flex items-center justify-center mx-auto">
                     <Loader2 className="w-6 h-6 animate-spin" />
                   </div>
                   <div>
                     <h3 className="font-black text-[16px] text-black">
                       Detecting your location...
                     </h3>
-                    <p className="text-[12px] text-[#4A4A4A] mt-1">
+                    <p className="text-[12px] text-[#3E4663] mt-1">
                       Fetching GPS coordinates and finding your nearest pickup area.
                     </p>
                   </div>
@@ -905,7 +905,7 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                   </div>
                   <div>
                     <h3 className="font-black text-[16px] text-black">Turn On Location</h3>
-                    <p className="text-[12px] text-[#4A4A4A] mt-1 leading-relaxed">
+                    <p className="text-[12px] text-[#3E4663] mt-1 leading-relaxed">
                       {gpsErrorMsg}
                     </p>
                   </div>
@@ -913,14 +913,14 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                     <button
                       type="button"
                       onClick={() => setGpsModalOpen(false)}
-                      className="flex-1 py-2.5 rounded-full border border-[#E7E7E7] text-[13px] font-bold text-[#4A4A4A] cursor-pointer"
+                      className="flex-1 py-2.5 rounded-full border border-[#D8D1C4] text-[13px] font-bold text-[#3E4663] cursor-pointer"
                     >
                       Enter Manually
                     </button>
                     <button
                       type="button"
                       onClick={detectCurrentLocation}
-                      className="flex-1 py-2.5 rounded-full bg-[#DC2626] hover:bg-[#991B1B] text-white text-[13px] font-bold cursor-pointer"
+                      className="flex-1 py-2.5 rounded-full bg-[#04115C] hover:bg-[#020A38] text-white text-[13px] font-bold cursor-pointer"
                     >
                       Retry GPS
                     </button>
@@ -928,14 +928,14 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                 </>
               ) : (
                 <>
-                  <div className="w-12 h-12 rounded-full bg-[#FEF2F2] text-[#DC2626] flex items-center justify-center mx-auto">
+                  <div className="w-12 h-12 rounded-full bg-[#EEF3FD] text-[#04115C] flex items-center justify-center mx-auto">
                     <Navigation className="w-6 h-6" />
                   </div>
                   <div>
                     <h3 className="font-black text-[16px] text-black">
                       Turn On Location Access
                     </h3>
-                    <p className="text-[12px] text-[#4A4A4A] mt-1 leading-relaxed">
+                    <p className="text-[12px] text-[#3E4663] mt-1 leading-relaxed">
                       Allow GPS access so we can auto-fill your exact pickup point and calculate accurate road distance.
                     </p>
                   </div>
@@ -943,14 +943,14 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
                     <button
                       type="button"
                       onClick={() => setGpsModalOpen(false)}
-                      className="flex-1 py-2.5 rounded-full border border-[#E7E7E7] text-[13px] font-bold text-[#4A4A4A] cursor-pointer"
+                      className="flex-1 py-2.5 rounded-full border border-[#D8D1C4] text-[13px] font-bold text-[#3E4663] cursor-pointer"
                     >
                       Not Now
                     </button>
                     <button
                       type="button"
                       onClick={detectCurrentLocation}
-                      className="flex-1 py-2.5 rounded-full bg-[#DC2626] hover:bg-[#991B1B] text-white text-[13px] font-bold cursor-pointer"
+                      className="flex-1 py-2.5 rounded-full bg-[#04115C] hover:bg-[#020A38] text-white text-[13px] font-bold cursor-pointer"
                     >
                       Turn On Location
                     </button>

@@ -107,11 +107,11 @@ export const MyBookingsDrawer: React.FC<MyBookingsDrawerProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs">
-      <div className="w-full max-w-md bg-white h-full shadow-2xl border-l border-[#E2E8F0] flex flex-col">
-        <div className="bg-[#0A0A0A] text-white pt-safe shrink-0">
+      <div className="w-full max-w-md bg-white h-full shadow-2xl border-l border-[#D8D1C4] flex flex-col">
+        <div className="bg-[#020A38] text-white pt-safe shrink-0">
           <div className="px-4 py-3.5 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Ticket className="w-4 h-4 text-[#F87171]" />
+              <Ticket className="w-4 h-4 text-[#C7D6F5]" />
               <h3 className="font-display font-bold text-base text-white">
                 My Trips ({bookings.length})
               </h3>
@@ -130,13 +130,13 @@ export const MyBookingsDrawer: React.FC<MyBookingsDrawerProps> = ({
         <div className="flex-1 overflow-y-auto p-4 pb-safe space-y-3">
           {bookings.length === 0 ? (
             <div className="text-center py-14">
-              <div className="w-12 h-12 rounded-full bg-[#F1F5F9] text-[#64748B] flex items-center justify-center mx-auto mb-3">
+              <div className="w-12 h-12 rounded-full bg-[#E6E1D6] text-[#3E4663] flex items-center justify-center mx-auto mb-3">
                 <Ticket className="w-6 h-6" />
               </div>
-              <p className="font-display font-semibold text-base text-[#0A0A0A]">
+              <p className="font-display font-semibold text-base text-[#020A38]">
                 No trips booked yet
               </p>
-              <p className="text-xs text-[#64748B] mt-1">
+              <p className="text-xs text-[#3E4663] mt-1">
                 Book a cab to manage your itinerary and submit a verified ride review after completion.
               </p>
             </div>
@@ -144,17 +144,17 @@ export const MyBookingsDrawer: React.FC<MyBookingsDrawerProps> = ({
             bookings.map((b) => (
               <div
                 key={b.bookingId}
-                className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 space-y-2.5"
+                className="rounded-xl border border-[#D8D1C4] bg-[#F4F1EA] p-3.5 space-y-2.5"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-[#DC2626] bg-[#FEF2F2] px-2.5 py-0.5 rounded-full">
+                  <span className="text-[11px] font-bold text-[#1E40B8] bg-[#C7D6F5]/65 px-2.5 py-0.5 rounded-full">
                     {b.bookingId}
                   </span>
                   <span
                     className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                       b.status === 'Completed'
-                        ? 'bg-[#DC2626] text-white'
-                        : 'bg-slate-200 text-[#0A0A0A]'
+                        ? 'bg-[#04115C] text-white'
+                        : 'bg-slate-200 text-[#020A38]'
                     }`}
                   >
                     {b.status}
@@ -162,32 +162,32 @@ export const MyBookingsDrawer: React.FC<MyBookingsDrawerProps> = ({
                 </div>
 
                 <div>
-                  <div className="font-display font-bold text-sm text-[#0A0A0A]">
+                  <div className="font-display font-bold text-sm text-[#020A38]">
                     {b.search.pickup} {b.search.tripType !== 'hourly' && `→ ${b.search.drop}`}
                   </div>
-                  <div className="text-xs text-[#64748B] mt-0.5">
+                  <div className="text-xs text-[#3E4663] mt-0.5">
                     {b.vehicle.name} ({b.vehicle.models})
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 text-xs text-[#64748B]">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-[#3E4663]">
                   <span className="flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-[#DC2626]" />
+                    <Calendar className="w-3.5 h-3.5 text-[#1E40B8]" />
                     {b.search.pickupDate}
                   </span>
                   <span className="flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-[#DC2626]" />
+                    <Clock className="w-3.5 h-3.5 text-[#1E40B8]" />
                     {b.search.pickupTime}
                   </span>
                 </div>
 
-                <div className="text-xs text-[#64748B] flex items-start gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-[#DC2626] shrink-0 mt-0.5" />
+                <div className="text-xs text-[#3E4663] flex items-start gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#D99B1C] shrink-0 mt-0.5" />
                   <span>{b.passenger.pickupAddress}</span>
                 </div>
 
-                <div className="pt-2.5 border-t border-[#E2E8F0] flex items-center justify-between gap-2">
-                  <div className="font-display font-bold text-base text-[#0A0A0A]">
+                <div className="pt-2.5 border-t border-[#D8D1C4] flex items-center justify-between gap-2">
+                  <div className="font-display font-bold text-base text-[#020A38]">
                     {formatINR(b.totalPayable)}
                   </div>
                   <div className="flex items-center gap-1.5 flex-wrap justify-end">
@@ -198,7 +198,7 @@ export const MyBookingsDrawer: React.FC<MyBookingsDrawerProps> = ({
                           <button
                             type="button"
                             onClick={() => onMarkCompleted(b.bookingId)}
-                            className="px-2.5 py-1.5 rounded-lg bg-[#DC2626] hover:bg-[#991B1B] text-white text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-lg bg-[#F4B942] hover:bg-[#E0A228] text-[#020A38] text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>Complete Ride</span>
@@ -206,9 +206,9 @@ export const MyBookingsDrawer: React.FC<MyBookingsDrawerProps> = ({
                         ) : (
                           <span
                             title="Available near the end of your trip to prevent false reviews"
-                            className="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-[#E2E8F0] text-[#64748B] text-[11px] font-semibold inline-flex items-center gap-1"
+                            className="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-[#D8D1C4] text-[#3E4663] text-[11px] font-semibold inline-flex items-center gap-1"
                           >
-                            <Clock className="w-3 h-3 text-[#DC2626]" />
+                            <Clock className="w-3 h-3 text-[#1E40B8]" />
                             <span>{label}</span>
                           </span>
                         );
@@ -220,12 +220,12 @@ export const MyBookingsDrawer: React.FC<MyBookingsDrawerProps> = ({
                           onClose();
                           onOpenReviewSection();
                         }}
-                        className="px-2.5 py-1.5 rounded-lg bg-[#0A0A0A] text-white text-xs font-semibold cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg bg-[#020A38] text-white text-xs font-semibold cursor-pointer"
                       >
                         Write Review
                       </button>
                     ) : (
-                      <span className="text-[11px] font-semibold text-[#DC2626]">Reviewed</span>
+                      <span className="text-[11px] font-semibold text-[#1E40B8]">Reviewed</span>
                     )}
 
                     <a
@@ -234,7 +234,7 @@ export const MyBookingsDrawer: React.FC<MyBookingsDrawerProps> = ({
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-1.5 rounded-lg border border-[#E2E8F0] bg-white text-[#DC2626]"
+                      className="p-1.5 rounded-lg border border-[#D8D1C4] bg-white text-[#1E40B8]"
                       title="WhatsApp Support"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
@@ -245,7 +245,7 @@ export const MyBookingsDrawer: React.FC<MyBookingsDrawerProps> = ({
                         type="button"
                         onClick={() => onCancelBooking(b.bookingId)}
                         title="Cancel booking"
-                        className="p-1.5 rounded-lg border border-[#E2E8F0] bg-white text-red-600 hover:bg-red-50 cursor-pointer"
+                        className="p-1.5 rounded-lg border border-[#D8D1C4] bg-white text-red-600 hover:bg-red-50 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

@@ -273,7 +273,7 @@ export function App() {
   };
 
   return (
-    <div id="top" className="min-h-screen flex flex-col bg-[#F5F5F5] text-[#0A0A0A] overflow-x-clip">
+    <div id="top" className="min-h-screen flex flex-col bg-[#ECE7DC] text-[#020A38] overflow-x-clip">
       <SplashScreen />
       <Header
         bookingsCount={bookings.length}
@@ -359,22 +359,22 @@ export function App() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
-        className="fixed bottom-24 md:bottom-6 right-3.5 md:right-5 z-40 px-3.5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs shadow-lg flex items-center gap-1.5 transition-transform hover:scale-105"
+        className="fixed bottom-24 md:bottom-6 right-3.5 md:right-5 z-40 p-3 md:px-3.5 md:py-2.5 rounded-full bg-[#128C4A] hover:bg-[#0F7A40] text-white font-bold text-xs shadow-lg flex items-center gap-1.5 transition-transform hover:scale-105"
       >
-        <MessageCircle className="w-4 h-4" />
-        <span>WhatsApp</span>
+        <MessageCircle className="w-5 h-5 md:w-4 md:h-4" />
+        <span className="hidden md:inline">WhatsApp</span>
       </a>
 
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E2E8F0] pb-safe"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#D8D1C4] pb-safe"
       >
         <div className="grid grid-cols-4 h-14">
           <button
             type="button"
             onClick={() => navigateToHomeSection('search-cabs')}
-            className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-[#DC2626]"
+            className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-[#1E40B8]"
           >
             <Search className="w-4 h-4" />
             <span>Book</span>
@@ -382,7 +382,7 @@ export function App() {
           <button
             type="button"
             onClick={() => navigateToHomeSection('results')}
-            className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#64748B]"
+            className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#3E4663]"
           >
             <Car className="w-4 h-4" />
             <span>Cabs</span>
@@ -390,7 +390,7 @@ export function App() {
           <button
             type="button"
             onClick={() => navigateToHomeSection('routes')}
-            className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#64748B]"
+            className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#3E4663]"
           >
             <Map className="w-4 h-4" />
             <span>Routes</span>
@@ -398,12 +398,12 @@ export function App() {
           <button
             type="button"
             onClick={() => setIsBookingsDrawerOpen(true)}
-            className="relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#64748B]"
+            className="relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#3E4663]"
           >
             <Ticket className="w-4 h-4" />
             <span>Trips</span>
             {bookings.length > 0 && (
-              <span className="absolute top-1.5 right-5 w-4 h-4 rounded-full bg-[#DC2626] text-white text-[9px] font-bold flex items-center justify-center">
+              <span className="absolute top-1.5 right-5 w-4 h-4 rounded-full bg-[#1E40B8] text-white text-[9px] font-bold flex items-center justify-center">
                 {bookings.length}
               </span>
             )}

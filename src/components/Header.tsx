@@ -20,55 +20,56 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#0A0A0A] text-white border-b border-red-900/40 pt-safe">
-      <div className="max-w-5xl mx-auto px-3.5 sm:px-6 h-14 sm:h-15 flex items-center justify-between gap-3">
-        {/* Brand */}
+    <header className="sticky top-0 z-40 bg-[#020A38] text-[#ECE7DC] border-b border-[#C7D6F5]/15 pt-safe shadow-sm">
+      <div className="max-w-5xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+        {/* Brand Logo (v2 Vector Crown-J Lockup) */}
         <a
           href="#top"
           onClick={(e) => handleNavClick(e, 'top')}
-          className="flex items-center gap-2 shrink-0"
+          className="flex items-center shrink-0"
+          aria-label="Journey Car Rentals Home"
         >
           <img
-            src="/brand-logo.webp"
+            src="/brand-logo-v2.svg"
             alt="Journey Car Rentals"
-            className="h-9 sm:h-10 w-auto rounded-md object-contain"
+            className="h-9 sm:h-11 w-auto object-contain"
           />
         </a>
 
         {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-neutral-300">
+        <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-[#C7D6F5]/85">
           <a
             href="#search-cabs"
             onClick={(e) => handleNavClick(e, 'search-cabs')}
-            className="text-white font-semibold"
+            className="text-[#ECE7DC] font-semibold hover:text-[#F4B942] transition-colors"
           >
             Book
           </a>
           <a
             href="#results"
             onClick={(e) => handleNavClick(e, 'results')}
-            className="hover:text-red-400 transition-colors"
+            className="hover:text-[#F4B942] transition-colors"
           >
             Cabs
           </a>
           <a
             href="#routes"
             onClick={(e) => handleNavClick(e, 'routes')}
-            className="hover:text-red-400 transition-colors"
+            className="hover:text-[#F4B942] transition-colors"
           >
             Routes
           </a>
           <a
             href="#tariffs"
             onClick={(e) => handleNavClick(e, 'tariffs')}
-            className="hover:text-red-400 transition-colors"
+            className="hover:text-[#F4B942] transition-colors"
           >
             Tariffs
           </a>
           <a
             href="#faq"
             onClick={(e) => handleNavClick(e, 'faq')}
-            className="hover:text-red-400 transition-colors"
+            className="hover:text-[#F4B942] transition-colors"
           >
             FAQ
           </a>
@@ -79,12 +80,12 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onOpenBookings}
-            className="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/18 text-[#ECE7DC] text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer border border-white/10"
           >
-            <Ticket className="w-3.5 h-3.5 text-[#EF4444]" />
+            <Ticket className="w-3.5 h-3.5 text-[#C7D6F5]" />
             <span>Trips</span>
             {bookingsCount > 0 && (
-              <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[#DC2626] text-white leading-none">
+              <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[#1E40B8] text-white leading-none">
                 {bookingsCount}
               </span>
             )}
@@ -95,7 +96,7 @@ export const Header: React.FC<HeaderProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Chat on WhatsApp"
-            className="px-2.5 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-semibold transition-colors flex items-center gap-1"
+            className="px-2.5 py-1.5 rounded-lg bg-[#128C4A] hover:bg-[#0F7A40] text-white text-xs font-semibold transition-colors flex items-center gap-1"
           >
             <MessageCircle className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">WhatsApp</span>
@@ -103,7 +104,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           <a
             href="tel:+919566667165"
-            className="px-3 py-1.5 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold transition-colors flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-lg bg-[#F4B942] hover:bg-[#E0A228] text-[#020A38] text-xs font-bold transition-colors flex items-center gap-1.5 shadow-xs"
           >
             <Phone className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">95666 67165</span>

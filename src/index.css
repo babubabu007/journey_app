@@ -1,25 +1,33 @@
 @import "tailwindcss";
 
 @theme {
+  /* v2 Crown-J Royal Identity Typography */
   --font-sans: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Urbanist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  --color-brand: #DC2626;
-  --color-brand-dark: #991B1B;
-  --color-brand-soft: #FEF2F2;
-  --color-ink: #0A0A0A;
-  --color-ink-muted: #525252;
+  /* v2 Crown-J Royal Cobalt Palette (55% Royal Cobalt / 35% Warm Bone & White / 10% Glacier & Electric Cobalt) */
+  --color-brand: #04115C;
+  --color-brand-dark: #020A38;
+  --color-brand-accent: #1E40B8;
+  --color-brand-gold: #F4B942;
+  --color-brand-gold-dark: #D99B1C;
+  --color-brand-glacier: #C7D6F5;
+  --color-brand-soft: #EEF3FD;
+  --color-bone: #ECE7DC;
+  --color-stone: #D8D1C4;
+  --color-ink: #0A0D1C;
+  --color-ink-muted: #3E4663;
   --color-surface: #FFFFFF;
-  --color-canvas: #F5F5F5;
-  --color-line: #E5E5E5;
+  --color-canvas: #ECE7DC;
+  --color-line: #D8D1C4;
 }
 
 @layer base {
   html,
   body {
     font-family: var(--font-sans);
-    background-color: #F5F5F5;
-    color: #0A0A0A;
+    background-color: #FFFFFF;
+    color: #0A0D1C;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -30,19 +38,20 @@
 
 :root {
   --urbanist-font: "Urbanist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --urbanist-primary: #212121;
-  --urbanist-primary-hover: #141414;
-  --urbanist-primary-active: #000000;
-  --urbanist-vanilla: #dc2626;
-  --urbanist-honeydew: #cfdeca;
-  --urbanist-sage-deep: #4b8039;
-  --urbanist-canvas: #f6f5fa;
-  --urbanist-white: #ffffff;
-  --urbanist-text-primary: #212121;
-  --urbanist-text-secondary: #6f6e73;
-  --urbanist-text-tertiary: #99989e;
-  --urbanist-border: #dfdce8;
-  --urbanist-disabled: #efedf5;
+  --urbanist-primary: #04115C;
+  --urbanist-primary-hover: #1E40B8;
+  --urbanist-primary-active: #020A38;
+  --urbanist-vanilla: #04115C;
+  --urbanist-glacier: #C7D6F5;
+  --urbanist-honeydew: #CFDECA;
+  --urbanist-sage-deep: #4B8039;
+  --urbanist-canvas: #ECE7DC;
+  --urbanist-white: #FFFFFF;
+  --urbanist-text-primary: #0A0D1C;
+  --urbanist-text-secondary: #3E4663;
+  --urbanist-text-tertiary: #6B7280;
+  --urbanist-border: #D8D1C4;
+  --urbanist-disabled: #E5DFD2;
 }
 
 .font-urbanist {
@@ -64,20 +73,17 @@
   animation: fadeUp 0.35s ease-out both;
 }
 
-/* ── Cinematic 4.2s Motion-Video Splash Intro ── */
-.splash-lockup {
-  --j-center-offset: 94px;
-  --j-start-scale: 4.5;
+/* ── v2 Cinematic 4.2s Royal Cobalt → Warm Bone Crown-J Splash Intro ── */
+.splash-v2-stage {
+  --j-v2-start-scale: 4.8;
 }
 @media (min-width: 640px) {
-  .splash-lockup {
-    --j-center-offset: 124px;
-    --j-start-scale: 5.6;
+  .splash-v2-stage {
+    --j-v2-start-scale: 6.2;
   }
 }
 
-/* Expanding pure-white iris bloom from behind the shrinking J */
-@keyframes splashWhiteIris {
+@keyframes splashV2Iris {
   0%,
   36% {
     clip-path: circle(0% at 50% 50%);
@@ -90,35 +96,39 @@
   }
 }
 
-/* Giant white J fills full red screen for ~1s, slowly shrinks, glides left into lockup */
-@keyframes splashMarkMotion {
+@keyframes splashV2Mark {
   0% {
-    transform: translateX(var(--j-center-offset)) scale(var(--j-start-scale));
+    opacity: 1;
+    transform: scale(var(--j-v2-start-scale));
   }
   20% {
-    transform: translateX(var(--j-center-offset)) scale(3.5);
+    opacity: 1;
+    transform: scale(3.4);
   }
   44% {
-    transform: translateX(var(--j-center-offset)) scale(1.02);
+    opacity: 1;
+    transform: scale(1.02);
   }
-  50% {
-    transform: translateX(var(--j-center-offset)) scale(1);
+  52% {
+    opacity: 1;
+    transform: scale(0.95);
   }
-  66% {
-    transform: translateX(0) scale(1);
+  64% {
+    opacity: 0;
+    transform: scale(0.84) translateY(-10px);
   }
   100% {
-    transform: translateX(0) scale(1);
+    opacity: 0;
+    transform: scale(0.84) translateY(-10px);
   }
 }
 
-/* White silhouette fades out crisply right as white iris opens underneath */
-@keyframes splashWhiteToBrand {
+@keyframes splashV2BoneToRoyal {
   0%,
   39% {
     opacity: 1;
   }
-  46% {
+  47% {
     opacity: 0;
   }
   100% {
@@ -126,8 +136,7 @@
   }
 }
 
-/* Brand-colored J (#0A0A0A + #DC2626 arrow) pops in synced with white iris */
-@keyframes splashBrandFadeIn {
+@keyframes splashV2RoyalIn {
   0%,
   39% {
     opacity: 0;
@@ -140,57 +149,48 @@
   }
 }
 
-/* Subtle crimson shockwave ring expanding as J settles */
-@keyframes splashRingPulse {
+@keyframes splashV2Ring {
   0%,
   40% {
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.45);
   }
   48% {
-    opacity: 0.4;
+    opacity: 0.45;
   }
   70% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(3.1);
+    transform: translate(-50%, -50%) scale(3.2);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(3.1);
+    transform: translate(-50%, -50%) scale(3.2);
   }
 }
 
-/* Motion-studio mask wipe for JOURNEY CAR RENTALS wordmark */
-@keyframes splashWordmarkWipe {
+@keyframes splashV2LockupReveal {
   0%,
-  56% {
+  53% {
     opacity: 0;
-    clip-path: inset(0 100% 0 0);
-    transform: translateX(-16px);
+    transform: translateY(14px) scale(0.94);
   }
+  76% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes splashV2Accent {
+  0%,
   62% {
-    opacity: 1;
-  }
-  82% {
-    opacity: 1;
-    clip-path: inset(0 0% 0 0);
-    transform: translateX(0);
-  }
-  100% {
-    opacity: 1;
-    clip-path: inset(0 0% 0 0);
-    transform: translateX(0);
-  }
-}
-
-/* Crisp red accent speed-line drawing under wordmark */
-@keyframes splashAccentDraw {
-  0%,
-  64% {
     opacity: 0;
     transform: scaleX(0);
   }
-  70% {
+  72% {
     opacity: 1;
   }
   88% {
@@ -203,8 +203,7 @@
   }
 }
 
-/* Full overlay smooth cinema exit reveal */
-@keyframes splashOverlayExit {
+@keyframes splashV2OverlayExit {
   0%,
   86% {
     opacity: 1;
@@ -218,43 +217,43 @@
 }
 
 .animate-splash-overlay {
-  animation: splashOverlayExit 4.2s ease-in-out forwards;
+  animation: splashV2OverlayExit 4.2s ease-in-out forwards;
   will-change: opacity, transform;
 }
 
 .animate-splash-iris {
-  animation: splashWhiteIris 4.2s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  animation: splashV2Iris 4.2s cubic-bezier(0.65, 0, 0.35, 1) forwards;
   will-change: clip-path;
 }
 
-.animate-splash-mark-motion {
-  animation: splashMarkMotion 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: transform;
+.animate-splash-mark {
+  animation: splashV2Mark 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
 }
 
-.animate-splash-white-mark {
-  animation: splashWhiteToBrand 4.2s ease-out forwards;
+.animate-splash-bone-mark {
+  animation: splashV2BoneToRoyal 4.2s ease-out forwards;
   will-change: opacity;
 }
 
-.animate-splash-brand-mark {
-  animation: splashBrandFadeIn 4.2s ease-out forwards;
+.animate-splash-royal-mark {
+  animation: splashV2RoyalIn 4.2s ease-out forwards;
   will-change: opacity;
 }
 
 .animate-splash-ring {
-  animation: splashRingPulse 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: splashV2Ring 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: transform, opacity;
 }
 
-.animate-splash-wordmark-wipe {
-  animation: splashWordmarkWipe 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: transform, clip-path, opacity;
+.animate-splash-lockup {
+  animation: splashV2LockupReveal 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
 }
 
 .animate-splash-accent {
-  animation: splashAccentDraw 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  transform-origin: left center;
+  animation: splashV2Accent 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform-origin: center;
   will-change: transform, opacity;
 }
 

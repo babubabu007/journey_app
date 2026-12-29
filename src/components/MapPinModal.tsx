@@ -16,7 +16,7 @@ const DEFAULT_COORDS: [number, number] = [80.2707, 13.0827]; // Chennai [lng, la
 
 const CUSTOM_PIN_ICON = L.divIcon({
   className: 'journey-map-pin',
-  html: `<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;background:#DC2626;border:3px solid #FFFFFF;transform:rotate(-45deg);box-shadow:0 4px 12px rgba(0,0,0,0.35);"></div>`,
+  html: `<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;background:#F4B942;border:3px solid #020A38;transform:rotate(-45deg);box-shadow:0 4px 12px rgba(4,17,92,0.4);"></div>`,
   iconSize: [28, 28],
   iconAnchor: [14, 28],
 });
@@ -120,11 +120,11 @@ export const MapPinModal: React.FC<MapPinModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs sm:p-4">
-      <div className="bg-white text-[#0A0A0A] w-full max-w-lg rounded-t-2xl sm:rounded-2xl border border-[#E7E7E7] shadow-2xl overflow-hidden flex flex-col">
+      <div className="bg-white text-[#020A38] w-full max-w-lg rounded-t-2xl sm:rounded-2xl border border-[#D8D1C4] shadow-2xl overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="px-4 py-3 bg-[#0A0A0A] text-white flex items-center justify-between">
+        <div className="px-4 py-3 bg-[#020A38] text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-[#EF4444]" />
+            <MapPin className="w-4 h-4 text-[#1E40B8]" />
             <span className="font-bold text-sm">{title}</span>
           </div>
           <button
@@ -138,12 +138,12 @@ export const MapPinModal: React.FC<MapPinModalProps> = ({
         </div>
 
         {/* Map Canvas */}
-        <div className="relative w-full h-72 sm:h-80 bg-[#F5F5F5]">
+        <div className="relative w-full h-72 sm:h-80 bg-[#ECE7DC]">
           <div ref={mapContainerRef} className="w-full h-full z-10" />
           <button
             type="button"
             onClick={handleJumpToGps}
-            className="absolute bottom-3 right-3 z-20 px-3 py-1.5 rounded-full bg-white border border-[#E7E7E7] shadow-md text-xs font-bold text-[#DC2626] hover:bg-[#FEF2F2] flex items-center gap-1 cursor-pointer"
+            className="absolute bottom-3 right-3 z-20 px-3 py-1.5 rounded-full bg-white border border-[#F4B942]/60 shadow-md text-xs font-bold text-[#9A6E08] hover:bg-[#FEF7E6] flex items-center gap-1 cursor-pointer"
           >
             <Navigation className="w-3.5 h-3.5" />
             <span>My GPS</span>
@@ -151,18 +151,18 @@ export const MapPinModal: React.FC<MapPinModalProps> = ({
         </div>
 
         {/* Selected Address & Confirm Footer */}
-        <div className="p-4 space-y-3 bg-white border-t border-[#E7E7E7]">
-          <div className="flex items-start gap-2 bg-[#F5F5F5] rounded-xl p-3 border border-[#E5E5E5]">
+        <div className="p-4 space-y-3 bg-white border-t border-[#D8D1C4]">
+          <div className="flex items-start gap-2 bg-[#ECE7DC] rounded-xl p-3 border border-[#D8D1C4]">
             {isResolving ? (
-              <Loader2 className="w-4 h-4 text-[#DC2626] animate-spin shrink-0 mt-0.5" />
+              <Loader2 className="w-4 h-4 text-[#D99B1C] animate-spin shrink-0 mt-0.5" />
             ) : (
-              <MapPin className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5" />
+              <MapPin className="w-4 h-4 text-[#D99B1C] shrink-0 mt-0.5" />
             )}
             <div className="min-w-0">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#525252]">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#3E4663]">
                 Pinned Location (Drag pin or tap map to adjust)
               </div>
-              <div className="text-xs sm:text-sm font-bold text-[#0A0A0A] break-words mt-0.5">
+              <div className="text-xs sm:text-sm font-bold text-[#020A38] break-words mt-0.5">
                 {isResolving ? 'Resolving address...' : addressLabel}
               </div>
             </div>
@@ -172,7 +172,7 @@ export const MapPinModal: React.FC<MapPinModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 rounded-full border border-[#E5E5E5] text-xs sm:text-sm font-bold text-[#525252] cursor-pointer"
+              className="flex-1 py-2.5 rounded-full border border-[#D8D1C4] text-xs sm:text-sm font-bold text-[#3E4663] cursor-pointer"
             >
               Cancel
             </button>
@@ -180,7 +180,7 @@ export const MapPinModal: React.FC<MapPinModalProps> = ({
               type="button"
               disabled={isResolving}
               onClick={handleConfirm}
-              className="flex-1 py-2.5 rounded-full bg-[#DC2626] hover:bg-[#991B1B] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+              className="flex-1 py-2.5 rounded-full bg-[#F4B942] hover:bg-[#E0A228] text-[#020A38] text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>Confirm Pin</span>

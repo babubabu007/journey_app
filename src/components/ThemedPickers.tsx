@@ -56,9 +56,9 @@ export const ThemedDatePicker: React.FC<ThemedDatePickerProps> = ({
   ];
 
   return (
-    <div className="w-72 bg-white rounded-xl border border-[#E7E7E7] shadow-2xl overflow-hidden">
-      <div className="px-3.5 py-2.5 bg-[#0A0A0A] text-white flex items-center justify-between">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-red-400">
+    <div className="w-72 bg-white rounded-xl border border-[#D8D1C4] shadow-2xl overflow-hidden">
+      <div className="px-3.5 py-2.5 bg-[#020A38] text-white flex items-center justify-between">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-[#C7D6F5]">
           {title}
         </span>
         <div className="flex items-center gap-1">
@@ -108,10 +108,10 @@ export const ThemedDatePicker: React.FC<ThemedDatePickerProps> = ({
                   isDisabled
                     ? 'text-neutral-300 cursor-not-allowed'
                     : isSelected
-                    ? 'bg-[#DC2626] text-white shadow-sm cursor-pointer'
+                    ? 'bg-[#F4B942] text-[#020A38] shadow-sm cursor-pointer'
                     : isToday
-                    ? 'border border-[#DC2626] text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer'
-                    : 'text-[#0A0A0A] hover:bg-[#FEF2F2] hover:text-[#DC2626] cursor-pointer'
+                    ? 'border border-[#F4B942] text-[#D99B1C] hover:bg-[#EEF3FD] cursor-pointer'
+                    : 'text-[#020A38] hover:bg-[#FEF7E6] hover:text-[#8F6507] cursor-pointer'
                 }`}
               >
                 {day}
@@ -138,26 +138,26 @@ export const ThemedGuestsPicker: React.FC<ThemedGuestsPickerProps> = ({ value, o
       : 'Fits Force Urbania / Tempo Traveller (12–18 Seater)';
 
   return (
-    <div className="w-64 bg-white rounded-xl border border-[#E7E7E7] shadow-2xl overflow-hidden">
-      <div className="px-3.5 py-2.5 bg-[#0A0A0A] text-white flex items-center gap-2">
-        <Users className="w-3.5 h-3.5 text-[#EF4444]" />
+    <div className="w-64 bg-white rounded-xl border border-[#D8D1C4] shadow-2xl overflow-hidden">
+      <div className="px-3.5 py-2.5 bg-[#020A38] text-white flex items-center gap-2">
+        <Users className="w-3.5 h-3.5 text-[#D99B1C]" />
         <span className="text-[11px] font-bold uppercase tracking-wider">Select Passengers</span>
       </div>
 
       <div className="p-3.5 space-y-3">
-        <div className="flex items-center justify-between bg-[#F5F5F5] rounded-xl p-2 border border-[#E5E5E5]">
+        <div className="flex items-center justify-between bg-[#ECE7DC] rounded-xl p-2 border border-[#D8D1C4]">
           <button
             type="button"
             disabled={value <= 1}
             onClick={() => onSelect(Math.max(1, value - 1))}
             aria-label="Decrease guests"
-            className="w-8 h-8 rounded-lg bg-white border border-[#E5E5E5] flex items-center justify-center text-[#0A0A0A] hover:border-[#DC2626] disabled:opacity-40 cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-white border border-[#D8D1C4] flex items-center justify-center text-[#020A38] hover:border-[#F4B942] disabled:opacity-40 cursor-pointer"
           >
             <Minus className="w-3.5 h-3.5" />
           </button>
           <div className="text-center">
-            <div className="text-[18px] font-black text-[#0A0A0A] leading-none">{value}</div>
-            <div className="text-[10px] font-bold text-[#525252]">
+            <div className="text-[18px] font-black text-[#020A38] leading-none">{value}</div>
+            <div className="text-[10px] font-bold text-[#3E4663]">
               {value === 1 ? 'Guest' : 'Guests'}
             </div>
           </div>
@@ -166,7 +166,7 @@ export const ThemedGuestsPicker: React.FC<ThemedGuestsPickerProps> = ({ value, o
             disabled={value >= 18}
             onClick={() => onSelect(Math.min(18, value + 1))}
             aria-label="Increase guests"
-            className="w-8 h-8 rounded-lg bg-[#DC2626] text-white flex items-center justify-center hover:bg-[#991B1B] disabled:opacity-40 cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-[#F4B942] text-[#020A38] flex items-center justify-center hover:bg-[#E0A228] disabled:opacity-40 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
           </button>
@@ -180,8 +180,8 @@ export const ThemedGuestsPicker: React.FC<ThemedGuestsPickerProps> = ({ value, o
               onClick={() => onSelect(n)}
               className={`py-1.5 rounded-lg text-[12px] font-bold transition-colors cursor-pointer ${
                 value === n
-                  ? 'bg-[#DC2626] text-white'
-                  : 'bg-[#F5F5F5] text-[#0A0A0A] hover:bg-[#FEF2F2] hover:text-[#DC2626]'
+                  ? 'bg-[#F4B942] text-[#020A38]'
+                  : 'bg-[#ECE7DC] text-[#020A38] hover:bg-[#FEF7E6] hover:text-[#8F6507]'
               }`}
             >
               {n}
@@ -189,7 +189,7 @@ export const ThemedGuestsPicker: React.FC<ThemedGuestsPickerProps> = ({ value, o
           ))}
         </div>
 
-        <div className="text-[11px] font-medium text-[#525252] bg-[#FEF2F2] text-[#991B1B] px-2.5 py-1.5 rounded-lg">
+        <div className="text-[11px] font-medium text-[#3E4663] bg-[#EEF3FD] text-[#020A38] px-2.5 py-1.5 rounded-lg">
           {hint}
         </div>
       </div>
@@ -225,15 +225,15 @@ function to12Hour(time24: string): string {
 
 export const ThemedTimePicker: React.FC<ThemedTimePickerProps> = ({ value, times, onSelect }) => {
   return (
-    <div className="w-72 bg-white rounded-xl border border-[#E7E7E7] shadow-2xl overflow-hidden">
-      <div className="px-3.5 py-2.5 bg-[#0A0A0A] text-white flex items-center gap-2">
-        <Clock className="w-3.5 h-3.5 text-[#EF4444]" />
+    <div className="w-72 bg-white rounded-xl border border-[#D8D1C4] shadow-2xl overflow-hidden">
+      <div className="px-3.5 py-2.5 bg-[#020A38] text-white flex items-center gap-2">
+        <Clock className="w-3.5 h-3.5 text-[#D99B1C]" />
         <span className="text-[11px] font-bold uppercase tracking-wider">Pickup Time (IST)</span>
       </div>
 
       <div className="p-3 space-y-3">
-        <div className="bg-[#F5F5F5] rounded-xl p-2.5 border border-[#E5E5E5]">
-          <label className="block text-[10px] font-bold uppercase tracking-wider text-[#525252] mb-1">
+        <div className="bg-[#ECE7DC] rounded-xl p-2.5 border border-[#D8D1C4]">
+          <label className="block text-[10px] font-bold uppercase tracking-wider text-[#3E4663] mb-1">
             Any Preferred Time
           </label>
           <input
@@ -244,7 +244,7 @@ export const ThemedTimePicker: React.FC<ThemedTimePickerProps> = ({ value, times
                 onSelect(to12Hour(e.target.value));
               }
             }}
-            className="w-full bg-white border border-[#E5E5E5] rounded-lg px-2.5 py-1.5 text-[13px] font-bold text-[#0A0A0A] focus:outline-none focus:border-[#DC2626] cursor-pointer"
+            className="w-full bg-white border border-[#D8D1C4] rounded-lg px-2.5 py-1.5 text-[13px] font-bold text-[#020A38] focus:outline-none focus:border-[#F4B942] cursor-pointer"
           />
         </div>
 
@@ -262,8 +262,8 @@ export const ThemedTimePicker: React.FC<ThemedTimePickerProps> = ({ value, times
                   onClick={() => onSelect(t)}
                   className={`py-1.5 px-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#DC2626] text-white shadow-xs'
-                      : 'bg-[#F5F5F5] text-[#0A0A0A] hover:bg-[#FEF2F2] hover:text-[#DC2626]'
+                      ? 'bg-[#F4B942] text-[#020A38] shadow-xs'
+                      : 'bg-[#ECE7DC] text-[#020A38] hover:bg-[#FEF7E6] hover:text-[#8F6507]'
                   }`}
                 >
                   {t}
@@ -289,9 +289,9 @@ export const ThemedPackagePicker: React.FC<ThemedPackagePickerProps> = ({
   onSelect,
 }) => {
   return (
-    <div className="w-60 bg-white rounded-xl border border-[#E7E7E7] shadow-2xl overflow-hidden">
-      <div className="px-3.5 py-2.5 bg-[#0A0A0A] text-white flex items-center gap-2">
-        <Briefcase className="w-3.5 h-3.5 text-[#EF4444]" />
+    <div className="w-60 bg-white rounded-xl border border-[#D8D1C4] shadow-2xl overflow-hidden">
+      <div className="px-3.5 py-2.5 bg-[#020A38] text-white flex items-center gap-2">
+        <Briefcase className="w-3.5 h-3.5 text-[#D99B1C]" />
         <span className="text-[11px] font-bold uppercase tracking-wider">Hourly Package</span>
       </div>
       <div className="p-2 space-y-1">
@@ -304,12 +304,12 @@ export const ThemedPackagePicker: React.FC<ThemedPackagePickerProps> = ({
               onClick={() => onSelect(opt.value)}
               className={`w-full px-3 py-2 rounded-lg text-left transition-colors cursor-pointer flex items-center justify-between ${
                 active
-                  ? 'bg-[#FEF2F2] border border-[#DC2626] text-[#DC2626]'
-                  : 'hover:bg-[#F5F5F5] text-[#0A0A0A]'
+                  ? 'bg-[#EEF3FD] border border-[#F4B942] text-[#D99B1C]'
+                  : 'hover:bg-[#ECE7DC] text-[#020A38]'
               }`}
             >
               <span className="text-[13px] font-black">{opt.label}</span>
-              <span className="text-[11px] text-[#525252]">{opt.sub}</span>
+              <span className="text-[11px] text-[#3E4663]">{opt.sub}</span>
             </button>
           );
         })}
