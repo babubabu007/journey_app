@@ -95,15 +95,41 @@ export const MyBookingsDrawer: React.FC<MyBookingsDrawerProps> = ({
   onOpenReviewSection,
 }) => {
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [cancelledBooking, setCancelledBooking] = useState<ConfirmedBooking | null>(null);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setCancelledBooking(null);
+      return;
+    }
     setNowMs(Date.now());
     const id = window.setInterval(() => setNowMs(Date.now()), 30000);
     return () => window.clearInterval(id);
   }, [isOpen]);
 
   if (!isOpen) return null;
+
+  const handleCancelClick = (b: ConfirmedBooking) => {
+    setCancelledBooking(b);
+    onCancelBooking(b.bookingId);
+  };
+
+  const buildCancelWhatsAppUrl = (b: ConfirmedBooking) => {
+    const route =
+      b.search.tripType === 'hourly'
+        ? `Local Hourly • ${b.search.pickup}`
+        : `${b.search.pickup} → ${b.search.drop}`;
+    const lines = [
+      `*CANCELLED — ${b.bookingId}*`,
+      `Hello Journey Car Rentals, please cancel my booking.`,
+      `Route: ${route}`,
+      `Date & Time: ${b.search.pickupDate} at ${b.search.pickupTime}`,
+      `Vehicle: ${b.vehicle.name} (${b.vehicle.models})`,
+      `Passenger: ${b.passenger.fullName} (${b.passenger.phone})`,
+      `Estimated Fare: ${formatINR(b.totalPayable)}`,
+    ].join('\n');
+    return `https://wa.me/919566667165?text=${encodeURIComponent(lines)}`;
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs">
@@ -128,6 +154,38 @@ export const MyBookingsDrawer: React.FC<MyBookingsDrawerProps> = ({
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 pb-safe space-y-3">
+          {cancelledBooking && (
+            <div className="rounded-xl border border-[#F4B942] bg-[#FEF7E6] p-3.5 space-y-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-[#8F6507]">
+                    Trip Cancelled • {cancelledBooking.bookingId}
+                  </div>
+                  <p className="text-[11px] text-[#3E4663] mt-0.5 leading-relaxed">
+                    Removed from <strong>My Trips</strong>. Tap below to notify our dispatch desk on WhatsApp so we cancel your cab immediately.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCancelledBooking(null)}
+                  aria-label="Dismiss cancellation notice"
+                  className="p-1 rounded-full text-[#8F6507] hover:bg-[#F4B942]/25 cursor-pointer shrink-0"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <a
+                href={buildCancelWhatsAppUrl(cancelledBooking)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2.5 px-3 rounded-lg bg-[#128C4A] hover:bg-[#0F7A40] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>Send Cancellation to WhatsApp</span>
+              </a>
+            </div>
+          )}
+
           {bookings.length === 0 ? (
             <div className="text-center py-14">
               <div className="w-12 h-12 rounded-full bg-[#E6E1D6] text-[#3E4663] flex items-center justify-center mx-auto mb-3">
@@ -243,7 +301,7 @@ export const MyBookingsDrawer: React.FC<MyBookingsDrawerProps> = ({
                     {b.status !== 'Completed' && (
                       <button
                         type="button"
-                        onClick={() => onCancelBooking(b.bookingId)}
+                        onClick={() => handleCancelClick(b)}
                         title="Cancel booking"
                         className="p-1.5 rounded-lg border border-[#D8D1C4] bg-white text-red-600 hover:bg-red-50 cursor-pointer"
                       >

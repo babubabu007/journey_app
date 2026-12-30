@@ -37,15 +37,30 @@ const GOOGLE_MAPS_HUB_DISTANCES: Record<string, number> = {
 
 const METRO_KEYWORDS = ['chennai', 'bengaluru', 'bangalore', 'kochi', 'cochin', 'hyderabad', 'coimbatore', 'maa', 'blr', 'cok', 'hyd', 'cjb'];
 
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function hasWord(text: string, word: string): boolean {
+  return new RegExp(`\\b${escapeRegex(word)}\\b`, 'i').test(text);
+}
+
 export function findHub(label: string): HubLocation | undefined {
-  const lower = label.trim().toLowerCase();
+  const cleaned = label.replace(/\s*\(-?\d+\.\d+,\s*-?\d+\.\d+\)\s*$/, '').trim();
+  const lower = cleaned.toLowerCase();
+  if (!lower) return undefined;
+
   return (
     SOUTH_INDIA_HUBS.find((h) => h.name.toLowerCase() === lower) ??
-    SOUTH_INDIA_HUBS.find(
-      (h) =>
-        lower.includes(h.city.toLowerCase()) ||
-        (h.code && lower.includes(h.code.toLowerCase()))
-    )
+    SOUTH_INDIA_HUBS.find((h) => {
+      if (hasWord(cleaned, h.city)) return true;
+      // Only match airport codes when explicitly wrapped in parentheses like (TIR), (MAA), (CJB)
+      // Prevents 'TIR' from matching 'Tirunelveli', 'Tiruppur', 'Tiruchirappalli', etc.
+      if (h.code && new RegExp(`\\(${escapeRegex(h.code)}\\)`, 'i').test(cleaned)) {
+        return true;
+      }
+      return false;
+    })
   );
 }
 
@@ -124,56 +139,137 @@ export function isSameCityTrip(pickup: string, drop: string, distanceKm?: number
   return false;
 }
 
-const NON_TN_STATE_PATTERNS: { state: string; patterns: string[] }[] = [
+const STATE_EXPLICIT_PATTERNS: { state: string; patterns: RegExp[] }[] = [
+  {
+    state: 'Tamil Nadu',
+    patterns: [/\btamil\s*nadu\b/i, /^tn$/i],
+  },
   {
     state: 'Kerala',
-    patterns: ['kerala', ', kl', ' kl', 'kochi', 'cochin', 'munnar', 'alleppey', 'alappuzha', 'trivandrum', 'thiruvananthapuram', 'kozhikode', 'wayanad', 'thrissur', 'palakkad', 'thekkady', 'kovalam'],
+    patterns: [/\bkerala\b/i, /^kl$/i],
   },
   {
     state: 'Karnataka',
-    patterns: ['karnataka', ', ka', ' ka', 'bengaluru', 'bangalore', 'mysuru', 'mysore', 'coorg', 'madikeri', 'mangaluru', 'mangalore', 'hubli', 'chikmagalur', 'hampi', 'udupi'],
+    patterns: [/\bkarnataka\b/i, /^ka$/i],
   },
   {
     state: 'Andhra Pradesh',
-    patterns: ['andhra pradesh', 'andhra', ', ap', ' ap', 'tirupati', 'tirumala', 'vijayawada', 'visakhapatnam', 'vizag', 'nellore', 'chittoor', 'kurnool', 'kadapa'],
+    patterns: [/\bandhra(?:\s+pradesh)?\b/i, /^ap$/i],
   },
   {
     state: 'Puducherry',
-    patterns: ['puducherry', 'pondicherry', 'pondy', ', py', ' py', 'karaikal', 'yanam', 'mahe'],
+    patterns: [/\bpuducherry\b/i, /\bpondicherry\b/i, /^py$/i],
   },
   {
     state: 'Telangana',
-    patterns: ['telangana', ', ts', ' ts', 'hyderabad', 'warangal'],
+    patterns: [/\btelangana\b/i, /^ts$/i],
   },
 ];
 
-function detectNonTnState(location: string): string | null {
-  if (!location.trim()) return null;
-  const hub = findHub(location);
-  if (hub) {
-    return hub.state === 'Tamil Nadu' ? null : hub.state;
-  }
-  const lower = location.toLowerCase();
-  if (lower.includes('tamil nadu') || lower.includes(', tn')) return null;
+const STATE_CITY_PATTERNS: { state: string; cities: string[] }[] = [
+  {
+    state: 'Tamil Nadu',
+    cities: [
+      'chennai', 'coimbatore', 'madurai', 'trichy', 'tiruchirappalli', 'salem',
+      'erode', 'tiruppur', 'tirunelveli', 'vellore', 'thoothukudi', 'tuticorin',
+      'thanjavur', 'dindigul', 'ranipet', 'sivakasi', 'karur', 'ooty', 'udhagamandalam',
+      'coonoor', 'kodaikanal', 'rameswaram', 'kanyakumari', 'nagercoil', 'kanchipuram',
+      'chidambaram', 'cuddalore', 'villupuram', 'hosur', 'krishnagiri', 'dharmapuri',
+      'namakkal', 'tiruvallur', 'tiruvannamalai', 'tiruvarur', 'nagapattinam',
+      'mayiladuthurai', 'kumbakonam', 'pollachi', 'mettupalayam', 'palani', 'theni',
+      'tenkasi', 'virudhunagar', 'ramanathapuram', 'sivaganga', 'pudukkottai', 'ariyalur',
+      'perambalur', 'kallakurichi', 'chengalpattu', 'tambaram', 'avadi', 'tirupattur',
+      'tiruttani', 'tiruchengode', 'yelagiri', 'yercaud', 'valparai', 'courtrallam',
+    ],
+  },
+  {
+    state: 'Kerala',
+    cities: [
+      'kochi', 'cochin', 'ernakulam', 'munnar', 'alleppey', 'alappuzha', 'trivandrum',
+      'thiruvananthapuram', 'kozhikode', 'calicut', 'wayanad', 'thrissur', 'palakkad',
+      'thekkady', 'kovalam', 'kollam', 'kottayam', 'kannur', 'kasaragod', 'malappuram',
+      'idukki', 'pathanamthitta', 'varkala', 'guruvayur', 'athirappilly', 'kumarakom',
+    ],
+  },
+  {
+    state: 'Karnataka',
+    cities: [
+      'bengaluru', 'bangalore', 'mysuru', 'mysore', 'coorg', 'madikeri', 'mangaluru',
+      'mangalore', 'hubli', 'dharwad', 'belagavi', 'belgaum', 'chikmagalur', 'hampi',
+      'udupi', 'shivamogga', 'shimoga', 'hassan', 'tumakuru', 'tumkur', 'mandya',
+      'bellary', 'ballari', 'davangere', 'kalaburagi', 'gulbarga', 'kabini', 'gokarna',
+    ],
+  },
+  {
+    state: 'Andhra Pradesh',
+    cities: [
+      'tirupati', 'tirumala', 'vijayawada', 'visakhapatnam', 'vizag', 'nellore',
+      'chittoor', 'kurnool', 'kadapa', 'guntur', 'rajahmundry', 'kakinada', 'anantapur',
+      'ongole', 'eluru', 'srikakulam', 'vizianagaram', 'srisailam', 'amaravati',
+    ],
+  },
+  {
+    state: 'Puducherry',
+    cities: ['puducherry', 'pondicherry', 'karaikal', 'yanam', 'mahe', 'auroville'],
+  },
+  {
+    state: 'Telangana',
+    cities: ['hyderabad', 'secunderabad', 'warangal', 'nizamabad', 'khammam', 'karimnagar'],
+  },
+];
 
-  for (const entry of NON_TN_STATE_PATTERNS) {
-    if (entry.patterns.some((p) => lower.includes(p))) {
-      return entry.state;
+function detectIndianState(location: string): string | null {
+  const cleaned = location.replace(/\s*\(-?\d+\.\d+,\s*-?\d+\.\d+\)\s*$/, '').trim();
+  if (!cleaned) return null;
+
+  // 1. Check explicit state names / comma-separated state codes FIRST (most authoritative!)
+  // Ignore street names like "Mysore Road, Chennai, Tamil Nadu" by checking Tamil Nadu/explicit state suffix last-segment first
+  const segments = cleaned
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  for (let i = segments.length - 1; i >= 0; i--) {
+    const seg = segments[i];
+    for (const entry of STATE_EXPLICIT_PATTERNS) {
+      if (entry.patterns.some((re) => re.test(seg))) {
+        return entry.state;
+      }
     }
   }
+
+  // 2. Known South India hubs (strict word boundaries + parenthesized airport codes only)
+  const hub = findHub(cleaned);
+  if (hub) {
+    return hub.state;
+  }
+
+  // 3. Fallback: match city name segments from end (district/city) to start (street/landmark)
+  for (let i = segments.length - 1; i >= 0; i--) {
+    const seg = segments[i];
+    for (const entry of STATE_CITY_PATTERNS) {
+      if (entry.cities.some((city) => hasWord(seg, city))) {
+        return entry.state;
+      }
+    }
+  }
+
   return null;
 }
 
 export function detectInterstateStates(search: SearchQuery): string[] {
   if (search.tripType === 'hourly') return [];
+  const originState = detectIndianState(search.pickup) ?? 'Tamil Nadu';
   const locationsToCheck = [
     search.drop,
     ...(search.tripType === 'roundtrip' ? search.stops ?? [] : []),
   ];
   const distinct = new Set<string>();
   for (const loc of locationsToCheck) {
-    const st = detectNonTnState(loc);
-    if (st) distinct.add(st);
+    const st = detectIndianState(loc);
+    if (st && st !== originState) {
+      distinct.add(st);
+    }
   }
   return Array.from(distinct);
 }

@@ -207,7 +207,20 @@ export function App() {
     }
   };
 
+  const hasRequiredLocations =
+    search.tripType === 'hourly'
+      ? Boolean(search.pickup.trim())
+      : Boolean(search.pickup.trim() && search.drop.trim());
+
   const handleSelectVehicle = (vehicle: VehicleOption, fare: FareBreakdown) => {
+    if (!hasRequiredLocations) {
+      if (activeFleetCategory !== null) {
+        closeFleetPage('search-cabs');
+      } else {
+        scrollToSection('search-cabs');
+      }
+      return;
+    }
     setSelectedVehicle(vehicle);
     setSelectedFare(fare);
     setIsBookingModalOpen(true);

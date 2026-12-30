@@ -63,6 +63,7 @@ interface VehicleTiltCardProps {
   vehicle: VehicleOption;
   fare: FareBreakdown;
   search: SearchQuery;
+  hasRoute: boolean;
   index: number;
   nonAc: boolean;
   onToggleNonAc: (val: boolean) => void;
@@ -75,6 +76,7 @@ const VehicleTiltCard: React.FC<VehicleTiltCardProps> = ({
   vehicle,
   fare,
   search,
+  hasRoute,
   index,
   nonAc,
   onToggleNonAc,
@@ -278,35 +280,43 @@ const VehicleTiltCard: React.FC<VehicleTiltCardProps> = ({
               </div>
             )}
 
-            {/* Fare Breakdown (Always visible by default, no GST) */}
-            <div className="mt-1.5 p-2.5 sm:p-3 rounded-[14px] sm:rounded-[16px] bg-[#ECE7DC] border border-[#D8D1C4] grid grid-cols-3 gap-1.5 sm:gap-2 text-[10px] sm:text-[11px]">
-              <div>
-                <span className="text-[#3E4663]">Base ({fare.billableKm} km)</span>
-                <div className="font-bold text-[#0A0D1C]">{formatINR(fare.baseFare)}</div>
-              </div>
-              <div>
-                <span className="text-[#3E4663]">Driver Bata</span>
-                <div className="font-bold text-[#0A0D1C]">
-                  {fare.driverBata > 0 ? formatINR(fare.driverBata) : 'Included'}
+            {/* Fare Breakdown (Only when pickup & drop are entered; no fake default price) */}
+            {hasRoute ? (
+              <div className="mt-1.5 p-2.5 sm:p-3 rounded-[14px] sm:rounded-[16px] bg-[#ECE7DC] border border-[#D8D1C4] grid grid-cols-3 gap-1.5 sm:gap-2 text-[10px] sm:text-[11px]">
+                <div>
+                  <span className="text-[#3E4663]">Base ({fare.billableKm} km)</span>
+                  <div className="font-bold text-[#0A0D1C]">{formatINR(fare.baseFare)}</div>
                 </div>
-              </div>
-              <div>
-                <span className="text-[#3E4663]">Est. Tolls</span>
-                <div className="font-bold text-[#0A0D1C]">
-                  {fare.estimatedTollAndPermit > 0
-                    ? formatINR(fare.estimatedTollAndPermit)
-                    : 'At actuals'}
+                <div>
+                  <span className="text-[#3E4663]">Driver Bata</span>
+                  <div className="font-bold text-[#0A0D1C]">
+                    {fare.driverBata > 0 ? formatINR(fare.driverBata) : 'Included'}
+                  </div>
                 </div>
-              </div>
-              {(fare.interstatePermitFee ?? 0) > 0 && (
-                <div className="col-span-3 pt-1 border-t border-[#D8D1C4] flex items-center justify-between text-[#020A38]">
-                  <span>
-                    State Permit ({fare.interstateStates?.join(', ')})
-                  </span>
-                  <span className="font-bold">+{formatINR(fare.interstatePermitFee ?? 0)}</span>
+                <div>
+                  <span className="text-[#3E4663]">Est. Tolls</span>
+                  <div className="font-bold text-[#0A0D1C]">
+                    {fare.estimatedTollAndPermit > 0
+                      ? formatINR(fare.estimatedTollAndPermit)
+                      : 'At actuals'}
+                  </div>
                 </div>
-              )}
-            </div>
+                {(fare.interstatePermitFee ?? 0) > 0 && (
+                  <div className="col-span-3 pt-1 border-t border-[#D8D1C4] flex items-center justify-between text-[#020A38]">
+                    <span>
+                      State Permit ({fare.interstateStates?.join(', ')})
+                    </span>
+                    <span className="font-bold">+{formatINR(fare.interstatePermitFee ?? 0)}</span>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="mt-1.5 p-2.5 sm:p-3 rounded-[14px] sm:rounded-[16px] bg-[#FEF7E6] border border-[#F4B942]/60 text-[10px] sm:text-[11px] font-semibold text-[#8F6507] text-center">
+                {search.tripType === 'hourly'
+                  ? 'Enter pickup location to see exact fare & enable booking.'
+                  : 'Enter pickup & drop locations to see exact fare & enable booking.'}
+              </div>
+            )}
           </div>
 
           {/* Bottom Rate & Action Footer */}
@@ -314,38 +324,79 @@ const VehicleTiltCard: React.FC<VehicleTiltCardProps> = ({
             <div className="flex items-center justify-between gap-1.5">
               <div className="min-w-0">
                 <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.5px] text-[#3E4663] leading-none mb-0.5 sm:mb-1">
-                  {getRateLabel(search.tripType)}
+                  {hasRoute ? getRateLabel(search.tripType) : 'RATE PER KM'}
                 </div>
                 <div className="flex items-baseline gap-1 flex-wrap">
-                  <span className="text-[14px] sm:text-[20px] font-extrabold text-[#0A0D1C] leading-tight">
-                    {formatINR(fare.totalFare)}
-                  </span>
-                  <span className="text-[10px] sm:text-[11px] font-normal text-[#3E4663]">
-                    ₹{fare.perKmRate}/km
-                  </span>
+                  {hasRoute ? (
+                    <>
+                      <span className="text-[14px] sm:text-[20px] font-extrabold text-[#0A0D1C] leading-tight">
+                        {formatINR(fare.totalFare)}
+                      </span>
+                      <span className="text-[10px] sm:text-[11px] font-normal text-[#3E4663]">
+                        ₹{fare.perKmRate}/km
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-[14px] sm:text-[18px] font-extrabold text-[#0A0D1C] leading-tight">
+                      ₹{fare.perKmRate}/km
+                    </span>
+                  )}
                 </div>
               </div>
 
               <button
                 type="button"
+                disabled={!hasRoute}
+                title={
+                  hasRoute
+                    ? 'Book this vehicle'
+                    : search.tripType === 'hourly'
+                    ? 'Enter pickup location first to book'
+                    : 'Enter both pickup and drop locations first to book'
+                }
                 onClick={onSelect}
-                className="h-[32px] sm:h-[40px] px-2.5 sm:px-5 rounded-full bg-[#F4B942] hover:bg-[#E0A228] text-[#020A38] active:scale-95 text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.5px] shadow-sm transition-all cursor-pointer whitespace-nowrap shrink-0"
+                className={`h-[32px] sm:h-[40px] px-2.5 sm:px-5 rounded-full text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.5px] shadow-sm transition-all whitespace-nowrap shrink-0 ${
+                  hasRoute
+                    ? 'bg-[#F4B942] hover:bg-[#E0A228] text-[#020A38] active:scale-95 cursor-pointer'
+                    : 'bg-[#D8D1C4] text-[#3E4663]/70 cursor-not-allowed opacity-80'
+                }`}
               >
-                <span className="sm:hidden">Book</span>
-                <span className="hidden sm:inline">Book Now →</span>
+                {hasRoute ? (
+                  <>
+                    <span className="sm:hidden">Book</span>
+                    <span className="hidden sm:inline">Book Now →</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="sm:hidden">Add Route</span>
+                    <span className="hidden sm:inline">Enter Route</span>
+                  </>
+                )}
               </button>
             </div>
 
             <div className="grid grid-cols-2 gap-1.5 sm:gap-2 pt-1.5 sm:pt-2.5 border-t border-[#D8D1C4]/60">
-              <a
-                href={`https://wa.me/919566667165?text=${whatsappText}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="h-[28px] sm:h-[34px] px-2 sm:px-3 rounded-full bg-[#EBF7EE] hover:bg-[#25D366] text-[#1E7E34] hover:text-white border border-[#C3E6CB] hover:border-[#25D366] text-[10px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 shadow-2xs transition-all active:scale-95"
-              >
-                <MessageCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                <span>WhatsApp</span>
-              </a>
+              {hasRoute ? (
+                <a
+                  href={`https://wa.me/919566667165?text=${whatsappText}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="h-[28px] sm:h-[34px] px-2 sm:px-3 rounded-full bg-[#EBF7EE] hover:bg-[#25D366] text-[#1E7E34] hover:text-white border border-[#C3E6CB] hover:border-[#25D366] text-[10px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 shadow-2xs transition-all active:scale-95"
+                >
+                  <MessageCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                  <span>WhatsApp</span>
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  title="Enter pickup and drop locations first"
+                  className="h-[28px] sm:h-[34px] px-2 sm:px-3 rounded-full bg-[#F4F1EA] text-[#6B7280] border border-[#D8D1C4] text-[10px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 cursor-not-allowed opacity-75"
+                >
+                  <MessageCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                  <span>WhatsApp</span>
+                </button>
+              )}
               <a
                 href="tel:+919566667165"
                 className="h-[28px] sm:h-[34px] px-2 sm:px-3 rounded-full bg-white hover:bg-[#0A0D1C] text-[#0A0D1C] hover:text-white border border-[#D8D1C4] text-[10px] sm:text-xs font-bold inline-flex items-center justify-center gap-1 shadow-2xs transition-all active:scale-95"
@@ -797,7 +848,7 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                         </span>
                       </div>
 
-                      {sampleVehicles.length > 0 && (() => {
+                      {hasRoute && sampleVehicles.length > 0 && (() => {
                         const maxSeats = Math.max(...sampleVehicles.map((v) => v.vehicle.seats));
                         if (search.passengers <= maxSeats) return null;
                         const cabsNeeded = Math.ceil(search.passengers / maxSeats);
@@ -816,16 +867,29 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                   <div className="pt-2.5 mt-0.5 border-t border-[#E5DFD2] sm:pt-0 sm:mt-0 sm:border-t-0 shrink-0 flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-3 sm:gap-2">
                     <div className="text-left sm:text-right">
                       <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#6B7280] leading-none mb-0.5">
-                        Starting From
+                        {hasRoute ? 'Starting From' : 'Tariff Rate'}
                       </div>
                       <div className="flex items-baseline gap-1.5 sm:justify-end">
-                        <span className="text-[19px] sm:text-[22px] font-black text-[#0A0D1C] leading-tight">
-                          {formatINR(startingFare)}
-                        </span>
-                        <span className="text-xs font-semibold text-[#3E4663]">
-                          • ₹{perKm}/km
-                        </span>
+                        {hasRoute ? (
+                          <>
+                            <span className="text-[19px] sm:text-[22px] font-black text-[#0A0D1C] leading-tight">
+                              {formatINR(startingFare)}
+                            </span>
+                            <span className="text-xs font-semibold text-[#3E4663]">
+                              • ₹{perKm}/km
+                            </span>
+                          </>
+                        ) : (
+                          <span className="text-[17px] sm:text-[20px] font-black text-[#0A0D1C] leading-tight">
+                            From ₹{perKm}/km
+                          </span>
+                        )}
                       </div>
+                      {!hasRoute && (
+                        <div className="text-[10px] text-[#8F6507] font-semibold mt-0.5">
+                          {search.tripType === 'hourly' ? 'Enter pickup for fare' : 'Enter route for exact fare'}
+                        </div>
+                      )}
                     </div>
 
                     <span className="w-[132px] sm:w-[196px] h-9 sm:h-10 px-3 rounded-full font-bold text-xs uppercase tracking-wider text-center inline-flex items-center justify-center bg-gradient-to-r from-[#F4B942] to-[#E5A72C] group-hover:from-[#E5A72C] group-hover:to-[#D99B1C] text-[#020A38] shadow-xs transition-colors whitespace-nowrap shrink-0">
@@ -861,6 +925,22 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                 {hasRoute && search.tripType !== 'hourly' && liveDistanceKm > 0 && ` • ${liveDistanceKm} km`} •{' '}
                 {enrichedFleet.length} vehicles available
               </p>
+              {!hasRoute && (
+                <div className="mt-3 inline-flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FEF7E6] border border-[#F4B942]/70 text-xs font-bold text-[#8F6507]">
+                  <span>
+                    {search.tripType === 'hourly'
+                      ? 'Please enter your pickup location to see exact fares and enable booking.'
+                      : 'Please enter both pickup and drop locations to see exact fares and enable booking.'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onBackToCategories}
+                    className="px-3 py-1 rounded-full bg-[#F4B942] hover:bg-[#E0A228] text-[#020A38] text-[11px] font-extrabold cursor-pointer transition-colors"
+                  >
+                    Enter Locations →
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
@@ -1043,6 +1123,7 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                       vehicle={vehicle}
                       fare={fare}
                       search={search}
+                      hasRoute={hasRoute}
                       index={index}
                       nonAc={nonAc}
                       onToggleNonAc={(val) =>

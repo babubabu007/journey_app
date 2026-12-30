@@ -67,6 +67,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const [cabCountOverride, setCabCountOverride] = useState<number | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [confirmedTicket, setConfirmedTicket] = useState<ConfirmedBooking | null>(null);
+  const [pendingWaUrl, setPendingWaUrl] = useState('');
+  const [isBookingSaved, setIsBookingSaved] = useState(false);
 
   if (!isOpen || !vehicle || !fare) return null;
 
@@ -149,10 +151,10 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       },
     };
     setConfirmedTicket(booking);
-    onConfirmBooking(booking);
+    setIsBookingSaved(false);
     setStep(4);
 
-    // Redirect to WhatsApp (9566667165) with complete trip & booking details
+    // Build WhatsApp message — DO NOT mark as booked in My Trips until user sends it & confirms
     const tripMode =
       search.tripType === 'oneway'
         ? 'Outstation One-Way'
@@ -222,7 +224,14 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       .join('\n');
 
     const waUrl = `https://wa.me/919566667165?text=${encodeURIComponent(lines)}`;
+    setPendingWaUrl(waUrl);
     window.open(waUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleConfirmWhatsAppSent = () => {
+    if (!confirmedTicket || isBookingSaved) return;
+    onConfirmBooking(confirmedTicket);
+    setIsBookingSaved(true);
   };
 
   const handleResetAndClose = () => {
@@ -230,6 +239,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     setCabCountOverride(null);
     setErrorMsg('');
     setConfirmedTicket(null);
+    setPendingWaUrl('');
+    setIsBookingSaved(false);
     onClose();
   };
 
@@ -240,13 +251,17 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         <div className="px-4 sm:px-5 py-3.5 bg-[#020A38] text-white flex items-center justify-between shrink-0">
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#C7D6F5]">
-              {step === 4 ? 'Confirmed' : `Step ${step} of 3 • ${vehicle.name}`}
+              {step === 4
+                ? isBookingSaved
+                  ? 'Confirmed'
+                  : 'Action Required'
+                : `Step ${step} of 3 • ${vehicle.name}`}
             </span>
             <h3 className="font-display font-bold text-base text-white">
               {step === 1 && 'Review Trip & Add-ons'}
               {step === 2 && 'Passenger Details'}
               {step === 3 && 'Confirm Reservation'}
-              {step === 4 && 'Cab Reserved'}
+              {step === 4 && (isBookingSaved ? 'Booking Submitted' : 'Send on WhatsApp to Book')}
             </h3>
           </div>
           <button
@@ -640,67 +655,123 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             </div>
           )}
 
-          {/* STEP 4: CONFIRMATION TICKET */}
+          {/* STEP 4: SEND ON WHATSAPP GATE (ONLY MARKS BOOKED AFTER USER CONFIRMS SEND) */}
           {step === 4 && confirmedTicket && (
             <div className="text-center space-y-4 py-2">
-              <div className="w-14 h-14 rounded-full bg-[#E8EFFC] border border-[#C7D6F5] text-[#1E40B8] flex items-center justify-center mx-auto">
-                <CheckCircle2 className="w-8 h-8" />
-              </div>
-              <div>
-                <div className="text-xs font-bold uppercase tracking-widest text-[#1E40B8]">
-                  Booking ID: {confirmedTicket.bookingId}
-                </div>
-                <h4 className="font-display font-bold text-xl text-[#0A0D1C] mt-1">
-                  Thank you, {confirmedTicket.passenger.fullName}!
-                </h4>
-                <p className="text-xs sm:text-sm text-[#3E4663] mt-1">
-                  Your {confirmedTicket.vehicle.name} ({confirmedTicket.vehicle.models}) is confirmed for{' '}
-                  <strong>{confirmedTicket.search.pickupDate}</strong> at{' '}
-                  <strong>{confirmedTicket.search.pickupTime}</strong>.
-                </p>
-              </div>
+              {isBookingSaved ? (
+                <>
+                  <div className="w-14 h-14 rounded-full bg-[#EBF7EE] border border-[#C3E6CB] text-[#1E7E34] flex items-center justify-center mx-auto">
+                    <CheckCircle2 className="w-8 h-8" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-widest text-[#1E7E34]">
+                      Booking ID: {confirmedTicket.bookingId}
+                    </div>
+                    <h4 className="font-display font-bold text-xl text-[#0A0D1C] mt-1">
+                      Thank you, {confirmedTicket.passenger.fullName}!
+                    </h4>
+                    <p className="text-xs sm:text-sm text-[#3E4663] mt-1">
+                      Your WhatsApp booking request for{' '}
+                      <strong>{confirmedTicket.vehicle.name}</strong> on{' '}
+                      <strong>{confirmedTicket.search.pickupDate}</strong> at{' '}
+                      <strong>{confirmedTicket.search.pickupTime}</strong> is now saved in{' '}
+                      <strong>My Trips</strong>.
+                    </p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="w-14 h-14 rounded-full bg-[#FEF7E6] border border-[#F4B942] text-[#9A6E08] flex items-center justify-center mx-auto">
+                    <MessageCircle className="w-8 h-8" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-widest text-[#9A6E08]">
+                      Not Booked Yet • Ref: {confirmedTicket.bookingId}
+                    </div>
+                    <h4 className="font-display font-bold text-xl text-[#0A0D1C] mt-1">
+                      Send the message on WhatsApp to complete booking
+                    </h4>
+                    <p className="text-xs sm:text-sm text-[#3E4663] mt-1">
+                      If you returned without sending the WhatsApp message, this trip is{' '}
+                      <strong>not saved</strong> and no cab is booked. Once you press Send in
+                      WhatsApp, tap <strong>&ldquo;I&apos;ve Sent the Message&rdquo;</strong> below.
+                    </p>
+                  </div>
+                </>
+              )}
 
               <div className="bg-[#F4F1EA] rounded-xl p-4 border border-[#D8D1C4] text-left text-xs space-y-2">
-                <div className="flex justify-between">
-                  <span className="text-[#3E4663]">Route</span>
-                  <span className="font-semibold text-[#0A0D1C]">
-                    {confirmedTicket.search.pickup} → {confirmedTicket.search.drop}
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#3E4663] shrink-0">Route</span>
+                  <span className="font-semibold text-[#0A0D1C] text-right">
+                    {confirmedTicket.search.pickup}
+                    {confirmedTicket.search.tripType !== 'hourly' &&
+                      ` → ${confirmedTicket.search.drop}`}
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-[#3E4663]">Pickup Address</span>
-                  <span className="font-semibold text-[#0A0D1C]">
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#3E4663] shrink-0">Pickup Address</span>
+                  <span className="font-semibold text-[#0A0D1C] text-right">
                     {confirmedTicket.passenger.pickupAddress}
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-[#3E4663]">Total Guaranteed Fare</span>
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#3E4663] shrink-0">Total Guaranteed Fare</span>
                   <span className="font-bold text-[#1E40B8] text-sm">
                     {formatINR(confirmedTicket.totalPayable)}
                   </span>
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                <a
-                  href={`https://wa.me/919566667165?text=${encodeURIComponent(
-                    `Hi Journey Car Rentals, my Booking ID is ${confirmedTicket.bookingId}.\nFrom: ${confirmedTicket.search.pickup}\nFrom Map: ${getGoogleMapsPinUrl(confirmedTicket.search.pickup)}\nPickup Address: ${confirmedTicket.passenger.pickupAddress}\nPickup GPS/Map: ${getGoogleMapsPinUrl(confirmedTicket.passenger.pickupAddress)}${confirmedTicket.search.tripType !== 'hourly' ? `\nTo: ${confirmedTicket.search.drop}\nTo Map: ${getGoogleMapsPinUrl(confirmedTicket.search.drop)}\nRoute Map: ${getExactRouteMapsUrl(confirmedTicket.search.pickup, confirmedTicket.search.drop, confirmedTicket.search.stops)}` : ''}\nDate: ${confirmedTicket.search.pickupDate} at ${confirmedTicket.search.pickupTime}\nVehicle: ${confirmedTicket.vehicle.name}\nTotal Fare: ${formatINR(confirmedTicket.totalPayable)}`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 py-3 px-4 rounded-xl border border-[#1E40B8] text-[#1E40B8] font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#E8EFFC]"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>Send Ticket to WhatsApp</span>
-                </a>
-                <button
-                  type="button"
-                  onClick={handleResetAndClose}
-                  className="flex-1 py-3 px-4 rounded-xl bg-[#F4B942] hover:bg-[#E0A228] text-[#020A38] font-semibold text-sm cursor-pointer transition-colors"
-                >
-                  Done
-                </button>
-              </div>
+              {isBookingSaved ? (
+                <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                  <a
+                    href={pendingWaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 py-3 px-4 rounded-xl border border-[#1E40B8] text-[#1E40B8] font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#E8EFFC]"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>Re-open WhatsApp</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleResetAndClose}
+                    className="flex-1 py-3 px-4 rounded-xl bg-[#F4B942] hover:bg-[#E0A228] text-[#020A38] font-semibold text-sm cursor-pointer transition-colors"
+                  >
+                    Done
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-2.5 pt-2">
+                  <a
+                    href={pendingWaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-3 px-4 rounded-xl bg-[#128C4A] hover:bg-[#0F7A40] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>Open WhatsApp &amp; Send Message</span>
+                  </a>
+                  <div className="flex flex-col sm:flex-row gap-2.5">
+                    <button
+                      type="button"
+                      onClick={handleConfirmWhatsAppSent}
+                      className="flex-1 py-3 px-4 rounded-xl bg-[#F4B942] hover:bg-[#E0A228] text-[#020A38] font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>I&apos;ve Sent the Message</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleResetAndClose}
+                      className="sm:w-auto px-5 py-3 rounded-xl border border-[#D8D1C4] bg-white hover:bg-[#F4F1EA] text-[#3E4663] font-semibold text-sm cursor-pointer transition-colors"
+                    >
+                      Cancel / Not Sent
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>

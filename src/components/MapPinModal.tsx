@@ -124,7 +124,7 @@ export const MapPinModal: React.FC<MapPinModalProps> = ({
         {/* Header */}
         <div className="px-4 py-3 bg-[#020A38] text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-[#1E40B8]" />
+            <MapPin className="w-4 h-4 text-[#F4B942]" />
             <span className="font-bold text-sm">{title}</span>
           </div>
           <button
