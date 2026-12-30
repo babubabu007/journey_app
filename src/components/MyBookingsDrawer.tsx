@@ -96,10 +96,12 @@ export const MyBookingsDrawer: React.FC<MyBookingsDrawerProps> = ({
 }) => {
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [cancelledBooking, setCancelledBooking] = useState<ConfirmedBooking | null>(null);
+  const [cancelCopied, setCancelCopied] = useState(false);
 
   useEffect(() => {
     if (!isOpen) {
       setCancelledBooking(null);
+      setCancelCopied(false);
       return;
     }
     setNowMs(Date.now());
@@ -111,24 +113,37 @@ export const MyBookingsDrawer: React.FC<MyBookingsDrawerProps> = ({
 
   const handleCancelClick = (b: ConfirmedBooking) => {
     setCancelledBooking(b);
+    setCancelCopied(false);
     onCancelBooking(b.bookingId);
   };
 
-  const buildCancelWhatsAppUrl = (b: ConfirmedBooking) => {
+  const buildCancelMessage = (b: ConfirmedBooking) => {
     const route =
       b.search.tripType === 'hourly'
-        ? `Local Hourly • ${b.search.pickup}`
-        : `${b.search.pickup} → ${b.search.drop}`;
-    const lines = [
-      `*CANCELLED — ${b.bookingId}*`,
+        ? `Local Hourly - ${b.search.pickup}`
+        : `${b.search.pickup} to ${b.search.drop}`;
+    return [
+      `*CANCELLED - ${b.bookingId}*`,
       `Hello Journey Car Rentals, please cancel my booking.`,
       `Route: ${route}`,
       `Date & Time: ${b.search.pickupDate} at ${b.search.pickupTime}`,
       `Vehicle: ${b.vehicle.name} (${b.vehicle.models})`,
       `Passenger: ${b.passenger.fullName} (${b.passenger.phone})`,
-      `Estimated Fare: ${formatINR(b.totalPayable)}`,
+      `Estimated Fare: Rs. ${b.totalPayable.toLocaleString('en-IN')}`,
     ].join('\n');
-    return `https://wa.me/919566667165?text=${encodeURIComponent(lines)}`;
+  };
+
+  const buildCancelWhatsAppUrl = (b: ConfirmedBooking) =>
+    `https://api.whatsapp.com/send?phone=919566667165&text=${encodeURIComponent(buildCancelMessage(b))}`;
+
+  const handleCopyCancelMessage = (b: ConfirmedBooking) => {
+    navigator.clipboard?.writeText(buildCancelMessage(b)).then(
+      () => {
+        setCancelCopied(true);
+        window.setTimeout(() => setCancelCopied(false), 2500);
+      },
+      () => {}
+    );
   };
 
   return (
@@ -174,15 +189,27 @@ export const MyBookingsDrawer: React.FC<MyBookingsDrawerProps> = ({
                   <X className="w-3.5 h-3.5" />
                 </button>
               </div>
-              <a
-                href={buildCancelWhatsAppUrl(cancelledBooking)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-2.5 px-3 rounded-lg bg-[#128C4A] hover:bg-[#0F7A40] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
-              >
-                <MessageCircle className="w-3.5 h-3.5" />
-                <span>Send Cancellation to WhatsApp</span>
-              </a>
+              <div className="flex flex-col gap-2">
+                <a
+                  href={buildCancelWhatsAppUrl(cancelledBooking)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2.5 px-3 rounded-lg bg-[#128C4A] hover:bg-[#0F7A40] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>Send Cancellation to WhatsApp</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => handleCopyCancelMessage(cancelledBooking)}
+                  className="w-full py-2 px-3 rounded-lg bg-white border border-[#D8D1C4] hover:border-[#020A38] text-[#020A38] text-[11px] font-bold cursor-pointer transition-colors"
+                >
+                  {cancelCopied ? 'Cancellation Message Copied!' : 'Copy Cancel Message'}
+                </button>
+                <p className="text-[10px] text-[#8F6507] text-center leading-snug">
+                  If WhatsApp keeps an older unsent draft in the box, clear it or paste the copied cancel message.
+                </p>
+              </div>
             </div>
           )}
 

@@ -31,6 +31,6 @@
     }
   ],
   "rewrites": [
-    { "source": "/((?!api/|assets/|vehicles/|brand-logo-v2\\.svg|brand-logo-light-v2\\.svg|symbol-j-bone-v2\\.svg|symbol-j-royal-v2\\.svg|app-icon-v2\\.svg|favicon\\.ico|favicon-32x32\\.png|apple-touch-icon\\.png|android-chrome-192x192\\.png|android-chrome-512x512\\.png|hero-ghat-v2\\.webp|og-image-v2\\.webp|brand-logo\\.webp|app-icon\\.webp|splash-j-white\\.webp|splash-j-brand\\.webp|splash-wordmark-dark\\.webp|hero-car\\.jpg|manifest\\.webmanifest|sw\\.js|robots\\.txt|sitemap\\.xml).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|vehicles/|brand-logo-v2\\.svg|brand-logo-light-v2\\.svg|symbol-j-bone-v2\\.svg|symbol-j-royal-v2\\.svg|app-icon-v2\\.svg|favicon\\.ico|favicon-32x32\\.png|favicon-48x48\\.png|favicon-96x96\\.png|favicon-144x144\\.png|apple-touch-icon\\.png|android-chrome-192x192\\.png|android-chrome-512x512\\.png|hero-ghat-v2\\.webp|og-image-v2\\.webp|og-image-v2\\.jpg|brand-logo\\.webp|app-icon\\.webp|splash-j-white\\.webp|splash-j-brand\\.webp|splash-wordmark-dark\\.webp|hero-car\\.jpg|manifest\\.webmanifest|sw\\.js|robots\\.txt|sitemap\\.xml).*)", "destination": "/index.html" }
   ]
 }
