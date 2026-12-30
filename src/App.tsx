@@ -67,15 +67,26 @@ function getTodayISO(offsetDays = 0): string {
 }
 
 export function App() {
-  const [search, setSearch] = useState<SearchQuery>({
-    tripType: 'oneway',
-    pickup: '',
-    drop: '',
-    pickupDate: getTodayISO(1),
-    returnDate: getTodayISO(3),
-    pickupTime: '06:00 AM',
-    passengers: 2,
-    hourlyPackage: '8hr_80km',
+  const [search, setSearch] = useState<SearchQuery>(() => {
+    const params =
+      typeof window !== 'undefined' && window.location.pathname === '/'
+        ? new URLSearchParams(window.location.search)
+        : null;
+    const rawTrip = params?.get('trip');
+    const tripType =
+      rawTrip === 'roundtrip' || rawTrip === 'airport' || rawTrip === 'hourly' || rawTrip === 'oneway'
+        ? rawTrip
+        : 'oneway';
+    return {
+      tripType,
+      pickup: params?.get('pickup') ?? '',
+      drop: params?.get('drop') ?? '',
+      pickupDate: getTodayISO(1),
+      returnDate: getTodayISO(3),
+      pickupTime: '06:00 AM',
+      passengers: 2,
+      hourlyPackage: '8hr_80km',
+    };
   });
 
   const [routeDistance, setRouteDistance] = useState<RouteDistanceResult>({
@@ -107,6 +118,18 @@ export function App() {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  useEffect(() => {
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (activeFleetCategory !== null) {
+      const catLabel = activeFleetCategory === 'All' ? 'All Cabs' : activeFleetCategory;
+      document.title = `${catLabel} & Outstation Rates Tamil Nadu | Journey Car Rentals`;
+      canonical?.setAttribute('href', 'https://www.journeycarrentals.in/fleet');
+    } else {
+      document.title = 'Car Booking Online Tamil Nadu | Journey Car Rentals';
+      canonical?.setAttribute('href', 'https://www.journeycarrentals.in/');
+    }
+  }, [activeFleetCategory]);
 
   const openFleetPage = (category: VehicleCategory) => {
     const url =
@@ -259,6 +282,14 @@ export function App() {
     scrollToSection('results');
   };
 
+  const handleSelectCity = (cityLabel: string) => {
+    setSearch((prev) => ({
+      ...prev,
+      pickup: cityLabel,
+    }));
+    scrollToSection('search-cabs');
+  };
+
   const isServiceAvailable =
     isPlaceInServiceArea(search.pickup) &&
     (search.tripType === 'hourly' || isPlaceInServiceArea(search.drop));
@@ -361,7 +392,10 @@ export function App() {
               onOpenTrips={() => setIsBookingsDrawerOpen(true)}
             />
 
-            <PopularRoutesAndTariffs onSelectRoute={handleSelectPopularRoute} />
+            <PopularRoutesAndTariffs
+              onSelectRoute={handleSelectPopularRoute}
+              onSelectCity={handleSelectCity}
+            />
           </>
         )}
       </main>

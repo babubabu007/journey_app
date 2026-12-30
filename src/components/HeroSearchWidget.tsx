@@ -269,9 +269,14 @@ export const HeroSearchWidget: React.FC<HeroSearchWidgetProps> = ({
       <div className="relative z-10 max-w-6xl mx-auto px-3.5 sm:px-6">
         {/* Top Tagline Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-[#ECE7DC]">
-          <h1 className="text-[17px] sm:text-[24px] font-bold font-display tracking-tight drop-shadow-[0_2px_8px_rgba(2,10,56,0.65)]">
-            Online Cab Booking — South India
-          </h1>
+          <div>
+            <h1 className="text-[17px] sm:text-[24px] font-bold font-display tracking-tight drop-shadow-[0_2px_8px_rgba(2,10,56,0.65)]">
+              Online Car Booking — Tamil Nadu &amp; South India
+            </h1>
+            <p className="text-[11px] sm:text-xs text-[#ECE7DC]/90 drop-shadow-[0_1px_4px_rgba(2,10,56,0.6)]">
+              One-way drop taxi from ₹14/km • Round-trip from ₹12/km • Airport cabs &amp; Tempo Traveller • 0% surge
+            </p>
+          </div>
           {search.tripType !== 'hourly' && search.pickup.trim() && search.drop.trim() && (
             <a
               href={mapsUrl}

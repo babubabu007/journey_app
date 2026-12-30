@@ -753,13 +753,18 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                   <span className="text-[#3E4663] font-normal">• {liveDistanceKm} km</span>
                 )}
               </span>
-              <button
-                type="button"
-                onClick={() => onOpenFleetCategory('All')}
+              <a
+                href="/fleet"
+                onClick={(e) => {
+                  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                    e.preventDefault();
+                    onOpenFleetCategory('All');
+                  }
+                }}
                 className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#C7D6F5]/60 hover:bg-[#C7D6F5] text-[#04115C] border border-[#C7D6F5] font-bold transition-colors cursor-pointer"
               >
                 View All {VEHICLE_FLEET.length} Vehicles →
-              </button>
+              </a>
             </div>
           </div>
 
@@ -892,10 +897,20 @@ export const CabResultsSection: React.FC<CabResultsSectionProps> = ({
                       )}
                     </div>
 
-                    <span className="w-[132px] sm:w-[196px] h-9 sm:h-10 px-3 rounded-full font-bold text-xs uppercase tracking-wider text-center inline-flex items-center justify-center bg-gradient-to-r from-[#F4B942] to-[#E5A72C] group-hover:from-[#E5A72C] group-hover:to-[#D99B1C] text-[#020A38] shadow-xs transition-colors whitespace-nowrap shrink-0">
+                    <a
+                      href={`/fleet?category=${encodeURIComponent(card.category)}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                          e.preventDefault();
+                          onOpenFleetCategory(card.category);
+                        }
+                      }}
+                      className="w-[132px] sm:w-[196px] h-9 sm:h-10 px-3 rounded-full font-bold text-xs uppercase tracking-wider text-center inline-flex items-center justify-center bg-gradient-to-r from-[#F4B942] to-[#E5A72C] group-hover:from-[#E5A72C] group-hover:to-[#D99B1C] text-[#020A38] shadow-xs transition-colors whitespace-nowrap shrink-0"
+                    >
                       <span className="sm:hidden">View Cabs →</span>
                       <span className="hidden sm:inline">{card.ctaLabel}</span>
-                    </span>
+                    </a>
                   </div>
                 </div>
               );
